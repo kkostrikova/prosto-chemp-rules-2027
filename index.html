@@ -904,7 +904,7 @@ function renderCompGroups(){
     if(el){
       compState.selected[group]=el;
       prev.className='comp-preview show';
-      prev.innerHTML=`<div class="comp-code">${el.code}</div><div><h4>${el.title||`${el.code} · ${el.group}`}</h4><p>${el.description||'Офіційний документ не містить текстового опису цього елемента — орієнтуйтесь на фото.'}</p>${el.driveId?`<img class="comp-thumb" src="https://drive.google.com/thumbnail?id=${el.driveId}&sz=w400" alt="${el.code}${el.title?' · '+el.title:''}" loading="lazy">`:''}</div>`;
+      prev.innerHTML=`<div class="comp-code">${el.code}</div><div><h4>${el.title||`${el.code} · ${el.group}`}</h4><p>${el.description||'Офіційний документ не містить текстового опису цього елемента — орієнтуйтесь на фото.'}</p>${elImg(el)?`<img class="comp-thumb" src="${elImg(el)}" alt="${el.code}${el.title?' · '+el.title:''}" loading="lazy">`:''}</div>`;
     }else{delete compState.selected[group];prev.className='comp-preview';prev.innerHTML=''}
     syncCompOrder();renderCompOrder();validateComp();
   }));
@@ -971,7 +971,7 @@ function buildCompPrint(){
     <tbody>${p.elements.map((x,i)=>`<tr>
       <td>${i+1}</td>
       <td class="pcode">${x.code}</td>
-      <td class="pimg">${x.driveId?`<img src="https://drive.google.com/thumbnail?id=${x.driveId}&sz=w400" alt="${x.code}">`:''}</td>
+      <td class="pimg">${elImg(x)?`<img src="${elImg(x)}" alt="${x.code}" loading="lazy">`:''}</td>
       <td><b>${x.title||''}</b><div class="pdesc">${x.description||''}</div></td>
     </tr>`).join('')}</tbody>
   </table>
@@ -1449,6 +1449,12 @@ function renderStudios(){
 
 // Фото номінанта: або файл у репозиторії поряд зі сторінкою, або ID у Drive.
 // Перше надійніше — Drive обмежує такі запити і може віддати заглушку.
+// Фото елемента: або файл у репозиторії, або картинка з Google Drive.
+function elImg(el){
+  if(!el) return '';
+  if(el.photo) return 'assets/'+String(el.photo).replace(/^assets\//,'');
+  return el.driveId?`https://drive.google.com/thumbnail?id=${encodeURIComponent(el.driveId)}&sz=w400`:'';
+}
 function photoSrc(value){
   const v=String(value||'').trim();
   return /[/.]/.test(v)?'assets/'+v.replace(/^assets\//,'')
