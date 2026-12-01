@@ -113,6 +113,8 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 .tm-grp.lv2>summary{font-size:15px;color:var(--lime)}
 .tm-grp.lv3>summary{font-size:14px;color:var(--text);font-weight:600}
 .tm-grp .tm-grp{margin-left:16px}
+.tm-body{overflow:hidden}
+@media(prefers-reduced-motion:no-preference){.tm-body{transition:height .28s ease}}
 .tm-event{padding:11px 2px;border-top:1px solid var(--line);color:var(--muted);display:flex;gap:12px}
 .tm-event .tm-t{color:var(--pink);font-weight:700;font-variant-numeric:tabular-nums;min-width:58px}
 .tm-row{display:flex;gap:14px;align-items:baseline;padding:9px 0 9px 24px;border-top:1px solid var(--line)}
@@ -1583,6 +1585,29 @@ function tmEntry(r,q){
   div.appendChild(a); div.appendChild(b);
   return div;
 }
+// Плавне розкриття: <details> перемикається миттєво, тож відкриваємо самі,
+// а висоту анімуємо. Тим, хто вимкнув анімації, лишається звичайний клік.
+function tmSlide(det,sum,inner){
+  sum.addEventListener('click',e=>{
+    e.preventDefault();
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){ det.open=!det.open; return; }
+    if(inner.dataset.busy) return;
+    inner.dataset.busy='1';
+    const done=()=>{ inner.style.height=''; delete inner.dataset.busy; };
+    if(det.open){
+      inner.style.height=inner.scrollHeight+'px';
+      void inner.offsetHeight;
+      inner.style.height='0px';
+      inner.addEventListener('transitionend',function f(){ inner.removeEventListener('transitionend',f); det.open=false; done(); },{once:true});
+    } else {
+      det.open=true;
+      inner.style.height='0px';
+      void inner.offsetHeight;
+      inner.style.height=inner.scrollHeight+'px';
+      inner.addEventListener('transitionend',function f(){ inner.removeEventListener('transitionend',f); done(); },{once:true});
+    }
+  });
+}
 function tmNode(n,q){
   if(n.event){
     if(q) return null;
@@ -1592,6 +1617,7 @@ function tmNode(n,q){
     d.appendChild(t); d.appendChild(l); return d;
   }
   const inner=document.createElement('div');
+  inner.className='tm-body';
   let shown=0;
   n.rows.forEach(r=>{ const e=tmEntry(r,q); if(e){inner.appendChild(e);shown++;} });
   n.kids.forEach(k=>{ const e=tmNode(k,q); if(e){inner.appendChild(e);shown++;} });
@@ -1604,6 +1630,7 @@ function tmNode(n,q){
   const c=tmCount(n); when.textContent=tmSpan(n)+(c?'  ·  '+c:'');
   sum.appendChild(title); sum.appendChild(when);
   det.appendChild(sum); det.appendChild(inner);
+  tmSlide(det,sum,inner);
   return det;
 }
 function tmRender(rows){
