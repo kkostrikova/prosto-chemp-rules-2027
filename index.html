@@ -1416,9 +1416,10 @@ document.getElementById('osSubmit')?.addEventListener('click',async function(){
 // never rendered: only the organisers see them, in the spreadsheet.
 const VOTE_KEY='pc_votes',VOTE_WHO='pc_voter';
 const VOTE_LABELS={ng:'Суддівська панель New Generation',coach:'Тренер року',judge:'Суддя року',
+  newgen:'New Generation',
   'Пілон':'Спортсмен року · pole sport','Кільце':'Спортсмен року · aerial hoop',
   'Полотна':'Спортсмен року · aerial silk','Оригінальний жанр':'Спортсмен року · original genre'};
-const VOTE_ORDER=['ng','Пілон','Кільце','Полотна','Оригінальний жанр','coach','judge'];
+const VOTE_ORDER=['ng','Пілон','Кільце','Полотна','Оригінальний жанр','coach','judge','newgen'];
 // Два незалежні табло: New Generation і OSCAR голосуються в різні місяці, тож
 // живуть кожне у своїй секції. Пари полів «ім’я + студія» дублюються, але стан
 // один — назвавшись в одній секції, людина не називається вдруге в іншій.
