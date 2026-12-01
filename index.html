@@ -102,16 +102,28 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 .tm-search{width:100%;max-width:340px;font:inherit;font-size:15px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-bottom:16px}
 .tm-search:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
 .tm-list{display:flex;flex-direction:column}
-.tm-head{margin:18px 0 6px;font-weight:800;letter-spacing:-.01em;font-size:17px}
-.tm-head.lv2{font-size:15px;color:var(--lime);margin-top:14px}
-.tm-head.lv3{font-size:14px;color:var(--muted);font-weight:600;margin-top:10px}
-.tm-row{display:flex;gap:14px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line)}
+.tm-grp{border-top:1px solid var(--line)}
+.tm-grp>summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;padding:12px 2px;font-weight:700}
+.tm-grp>summary::-webkit-details-marker{display:none}
+.tm-grp>summary::before{content:'+';color:var(--pink);font-weight:800;width:14px;flex:none;text-align:center}
+.tm-grp[open]>summary::before{content:'–'}
+.tm-grp>summary:focus-visible{outline:2px solid var(--pink);outline-offset:2px;border-radius:8px}
+.tm-grp .tm-when{margin-left:auto;color:var(--muted);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums}
+.tm-grp.lv1>summary{font-size:17px}
+.tm-grp.lv2>summary{font-size:15px;color:var(--lime)}
+.tm-grp.lv3>summary{font-size:14px;color:var(--text);font-weight:600}
+.tm-grp .tm-grp{margin-left:16px}
+.tm-body{overflow:hidden}
+@media(prefers-reduced-motion:no-preference){.tm-body{transition:height .28s ease}}
+.tm-event{padding:11px 2px;border-top:1px solid var(--line);color:var(--muted);display:flex;gap:12px}
+.tm-event .tm-t{color:var(--pink);font-weight:700;font-variant-numeric:tabular-nums;min-width:58px}
+.tm-row{display:flex;gap:14px;align-items:baseline;padding:9px 0 9px 24px;border-top:1px solid var(--line)}
 .tm-row .tm-t{font-variant-numeric:tabular-nums;color:var(--pink);font-weight:700;min-width:58px}
 .tm-row .tm-n{flex:1;min-width:0;overflow-wrap:anywhere}
 .tm-row .tm-c{color:var(--muted);font-size:13px;text-align:right;overflow-wrap:anywhere}
+@media(max-width:560px){.tm-row{flex-wrap:wrap;gap:4px 12px}.tm-row .tm-c{text-align:left;width:100%}}
 .tm-row.hit{background:rgba(186,255,0,.08);border-radius:8px}
 .tm-empty{color:var(--muted);padding:14px 0}
-@media(max-width:560px){.tm-row{flex-wrap:wrap;gap:4px 12px}.tm-row .tm-c{text-align:left;width:100%}}
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .5s ease,transform .5s ease}.reveal.in{opacity:1;transform:none}
 @media(max-width:1050px){.category-grid{grid-template-columns:repeat(3,1fr)}}
 
@@ -544,6 +556,8 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 <div class="deadline"><div class="mini">ART-опис + SPORT</div><strong>01.01.2027</strong><div class="count" data-date="2027-01-01T23:59:59">рахуємо…</div></div>
 </div>
 <div class="quick-grid reveal">
+<div class="quick-card lime"><div class="quick-top"><span class="quick-num">00 · ТАЙМІНГ</span><span class="quick-icon">◷</span></div><h3>Коли мій виступ</h3><p>Порядок виступів на всі чотири дні. Пошук за прізвищем — своїм або тренера. Таймінг попередній.</p><div class="card-actions"><a class="btn pink" href="#timing">Дивитися таймінг</a></div></div>
+
 <div class="quick-card"><div class="quick-top"><span class="quick-num">01 · РЕЄСТРАЦІЯ</span><span class="quick-icon">↗</span></div><h3>Подати заявку</h3><p>Онлайн-реєстрація та кабінет спортсмена.</p><a class="btn pink" href="https://polecompetition.com/" target="_blank" rel="noopener">Відкрити кабінет ↗</a></div>
 
 <div class="quick-card lime"><div class="quick-top"><span class="quick-num">02 · ВНЕСОК</span><span class="quick-icon">∑</span></div><h3>Калькулятор внеску</h3><p>Соло, кілька дуетів, група та знижка ВПО — з автоматичним підрахунком.</p><a class="btn lime" href="#fees">Розрахувати внесок ↓</a></div>
@@ -1532,34 +1546,105 @@ function tmRenderTabs(){
     box.appendChild(b);
   });
 }
+function tmTree(rows){
+  const root=[]; let l1=null,l2=null,l3=null;
+  const node=(label,time,lvl)=>({label,time,lvl,kids:[],rows:[]});
+  rows.forEach(r=>{
+    const t=tmTime(r[0]), label=(r[1]||'').trim(), who=(r[2]||'').trim(), coach=(r[3]||'').trim();
+    if(who){
+      const host=l3||l2||l1;
+      if(host) host.rows.push({t,who,coach}); else root.push({event:true,t,label:who});
+      return;
+    }
+    if(!label) return;
+    const low=label.toLowerCase();
+    if(/sport|genre|art|гамак/.test(low)&&!label.includes('·')){
+      l1=node(label,t,1); root.push(l1); l2=null; l3=null;
+    } else if(label.includes('·')){
+      l2=node(label,t,2); (l1?l1.kids:root).push(l2); l3=null;
+    } else if(l1||l2){
+      l3=node(label,t,3); (l2?l2.kids:l1.kids).push(l3);
+    } else {
+      root.push({event:true,t,label});
+    }
+  });
+  return root;
+}
+function tmCount(n){
+  return n.rows.length + n.kids.reduce((s,k)=>s+tmCount(k),0);
+}
+function tmSpan(n){
+  const all=[]; (function walk(x){ x.rows.forEach(r=>all.push(r.t)); x.kids.forEach(walk); })(n);
+  if(!all.length) return n.time||'';
+  return all[0]===all[all.length-1] ? all[0] : all[0]+'–'+all[all.length-1];
+}
+function tmEntry(r,q){
+  const hit=q && (r.who+' '+r.coach).toLowerCase().includes(q);
+  if(q && !hit) return null;
+  const div=document.createElement('div'); div.className='tm-row'+(hit?' hit':'');
+  const a=document.createElement('span'); a.className='tm-t'; a.textContent=r.t;
+  const b=document.createElement('span'); b.className='tm-n'; b.textContent=r.who;
+  const c=document.createElement('span'); c.className='tm-c'; c.textContent=r.coach;
+  div.appendChild(a); div.appendChild(b); div.appendChild(c);
+  return div;
+}
+// Плавне розкриття: <details> перемикається миттєво, тож відкриваємо самі,
+// а висоту анімуємо. Тим, хто вимкнув анімації, лишається звичайний клік.
+function tmSlide(det,sum,inner){
+  sum.addEventListener('click',e=>{
+    e.preventDefault();
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){ det.open=!det.open; return; }
+    if(inner.dataset.busy) return;
+    inner.dataset.busy='1';
+    const done=()=>{ inner.style.height=''; delete inner.dataset.busy; };
+    if(det.open){
+      inner.style.height=inner.scrollHeight+'px';
+      void inner.offsetHeight;
+      inner.style.height='0px';
+      inner.addEventListener('transitionend',function f(){ inner.removeEventListener('transitionend',f); det.open=false; done(); },{once:true});
+    } else {
+      det.open=true;
+      inner.style.height='0px';
+      void inner.offsetHeight;
+      inner.style.height=inner.scrollHeight+'px';
+      inner.addEventListener('transitionend',function f(){ inner.removeEventListener('transitionend',f); done(); },{once:true});
+    }
+  });
+}
+function tmNode(n,q){
+  if(n.event){
+    if(q) return null;
+    const d=document.createElement('div'); d.className='tm-event';
+    const t=document.createElement('span'); t.className='tm-t'; t.textContent=n.t||'';
+    const l=document.createElement('span'); l.textContent=n.label;
+    d.appendChild(t); d.appendChild(l); return d;
+  }
+  const inner=document.createElement('div');
+  inner.className='tm-body';
+  let shown=0;
+  n.rows.forEach(r=>{ const e=tmEntry(r,q); if(e){inner.appendChild(e);shown++;} });
+  n.kids.forEach(k=>{ const e=tmNode(k,q); if(e){inner.appendChild(e);shown++;} });
+  if(!shown) return null;
+  const det=document.createElement('details'); det.className='tm-grp lv'+n.lvl;
+  if(q) det.open=true;
+  const sum=document.createElement('summary');
+  const title=document.createElement('span'); title.textContent=n.label;
+  const when=document.createElement('span'); when.className='tm-when';
+  const c=tmCount(n); when.textContent=tmSpan(n)+(c?'  ·  '+c:'');
+  sum.appendChild(title); sum.appendChild(when);
+  det.appendChild(sum); det.appendChild(inner);
+  tmSlide(det,sum,inner);
+  return det;
+}
 function tmRender(rows){
   const list=document.getElementById('tmList');
   const q=(document.getElementById('tmSearch').value||'').trim().toLowerCase();
   list.textContent='';
-  let shown=0;
-  rows.forEach(r=>{
-    const t=tmTime(r[0]), label=(r[1]||'').trim(), who=(r[2]||'').trim(), coach=(r[3]||'').trim();
-    if(who){
-      const hit=q && ((who+' '+coach).toLowerCase().includes(q));
-      if(q && !hit) return;
-      shown++;
-      const div=document.createElement('div'); div.className='tm-row'+(hit?' hit':'');
-      const a=document.createElement('span'); a.className='tm-t'; a.textContent=t;
-      const b=document.createElement('span'); b.className='tm-n'; b.textContent=who;
-      const c=document.createElement('span'); c.className='tm-c'; c.textContent=coach;
-      div.appendChild(a); div.appendChild(b); div.appendChild(c);
-      list.appendChild(div);
-    } else if(label && !q){
-      const low=label.toLowerCase();
-      const lvl=/sport|genre|art|гамак/.test(low)&&!/·/.test(label) ? '' : (/·/.test(label) ? ' lv2' : ' lv3');
-      const h=document.createElement('div'); h.className='tm-head'+lvl;
-      h.textContent=(t?t+'  ':'')+label;
-      list.appendChild(h);
-    }
-  });
-  if(!shown && q){
+  let any=false;
+  tmTree(rows).forEach(n=>{ const el=tmNode(n,q); if(el){list.appendChild(el);any=true;} });
+  if(!any){
     const p=document.createElement('p'); p.className='tm-empty';
-    p.textContent='За цим запитом у цьому дні нікого немає. Спробуйте інший день або іншу частину прізвища.';
+    p.textContent=q?'За цим запитом у цьому дні нікого немає. Спробуйте інший день або іншу частину прізвища.':'Таймінг цього дня порожній.';
     list.appendChild(p);
   }
 }
