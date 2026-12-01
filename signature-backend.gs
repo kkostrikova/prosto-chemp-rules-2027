@@ -40,6 +40,7 @@ const OSCAR_APPARATUS = ['Пілон','Кільце','Полотна','Ориг�
 // тож змінити його потім можна прямо в таблиці, без оновлення скрипта.
 // У колонці «Фото» — або шлях у репозиторії (judges/name.jpg), або ID файлу в Drive.
 const JUDGES_SHEET = 'Судді OSCAR';
+const NEWGEN_SHEET = 'OSCAR New Generation';
 const OSCAR_JUDGES = [
   ['Анастасія Рудим',          'judges/rudym.jpg'],
   ['Крістіна Кіпко',           'judges/kipko.jpg'],
@@ -49,6 +50,23 @@ const OSCAR_JUDGES = [
   ['Юлія Ткаченко',            'judges/tkachenko.jpg'],
   ['Маргарита Сегеда',         'judges/seheda.jpg'],
   ['Ганна Бородай',            'judges/borodai.jpg']
+];
+
+// Номінантки категорії OSCAR «New Generation». Фото — коди файлів на Drive
+// з анкет New Generation, уже відкриті за посиланням.
+const OSCAR_NEWGEN = [
+  ['Христина Солодчук',  '1okIKOac-Y_AvgCbUy9KB0qIVQj98gbH5'],
+  ['Слабодчук Марія',    '1rMfCE43A68g3bq4iKeeU72BIVPaQqFHN'],
+  ['Яковишина Дарина',   '1zB-dzahNT8wTwEqxGj_hoOO_Xcyka0pY'],
+  ['Юлія Головко',       '1994m3hFAcFuL5HR5xwGuXZJ0grKx1ued'],
+  ['Уляна Крузер',       '1TvT46IoZKw_sc8FzR4mLgJGJr0qTpZj4'],
+  ['Софія Кіпко',        '1mO8nGeBSglTTNT-s-pYKl6suG6JUCJms'],
+  ['Дана Власюк',        '12KnQxMpfwKiLM8q0ZZYNqv8LKW__z06g'],
+  ['Аліна Бабяк',        '1t1D0Z0d1DFB9hvrxPThBJmRil8VjSt23'],
+  ['Межирицька Марія',   '1S9JENlkXGJShesAOxHqKNbCKJLhcPyt3'],
+  ['Валерія Ткаченко',   'newgen/tkachenko.jpg'],
+  ['Єва Сапіга',         'newgen/sapiha.jpg'],
+  ['Єва Користова',      'newgen/korystova.jpg']
 ];
 
 // Розклад. Дати київські; порівнюємо рядки yyyy-MM-dd, щоб не воювати з переходом
@@ -610,6 +628,24 @@ function studioEntry_(value) {
   return {name:name, known:false};
 }
 
+// Номінантки «New Generation» в OSCAR. Як і судді, без студії — тож правило
+// «не голосувати за своїх» на них не поширюється.
+function newgenOscar_() {
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  let sh = ss.getSheetByName(NEWGEN_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(NEWGEN_SHEET);
+    sh.appendRow(['Номінантка','Фото']);
+    OSCAR_NEWGEN.forEach(function (row) { sh.appendRow([row[0], row[1]]); });
+  }
+  return sh.getDataRange().getValues().slice(1)
+    .filter(function (r) { return String(r[0]).trim(); })
+    .map(function (r, i) {
+      return {id:'newgen-' + (i + 1), name:String(r[0]).trim(), studio:'',
+              photo:String(r[1] || ''), category:'newgen'};
+    });
+}
+
 function judges_() {
   const ss = SpreadsheetApp.openById(SHEET_ID);
   let sh = ss.getSheetByName(JUDGES_SHEET);
@@ -649,7 +685,8 @@ function nominees_(track) {
          category:String(r[2]) === 'coach' ? 'coach' : String(r[3])});
   });
 
-  if (!isNg) list = list.concat(judges_());  // судді додаються до номінантів OSCAR
+  // до номінантів OSCAR додаються судді та категорія New Generation
+  if (!isNg) list = list.concat(judges_(), newgenOscar_());
 
   return {ok:true, track:track, open:open, from:phase.from, until:phase.until,
           nominees:list, studios:studios};
