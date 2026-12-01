@@ -120,6 +120,8 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 .tm-row{display:flex;gap:14px;align-items:baseline;padding:9px 0 9px 24px;border-top:1px solid var(--line)}
 .tm-row .tm-t{font-variant-numeric:tabular-nums;color:var(--pink);font-weight:700;min-width:58px}
 .tm-row .tm-n{flex:1;min-width:0;overflow-wrap:anywhere}
+.tm-row .tm-c{color:var(--muted);font-size:13px;text-align:right;overflow-wrap:anywhere}
+@media(max-width:560px){.tm-row{flex-wrap:wrap;gap:4px 12px}.tm-row .tm-c{text-align:left;width:100%}}
 .tm-row.hit{background:rgba(186,255,0,.08);border-radius:8px}
 .tm-empty{color:var(--muted);padding:14px 0}
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .5s ease,transform .5s ease}.reveal.in{opacity:1;transform:none}
@@ -1582,7 +1584,8 @@ function tmEntry(r,q){
   const div=document.createElement('div'); div.className='tm-row'+(hit?' hit':'');
   const a=document.createElement('span'); a.className='tm-t'; a.textContent=r.t;
   const b=document.createElement('span'); b.className='tm-n'; b.textContent=r.who;
-  div.appendChild(a); div.appendChild(b);
+  const c=document.createElement('span'); c.className='tm-c'; c.textContent=r.coach;
+  div.appendChild(a); div.appendChild(b); div.appendChild(c);
   return div;
 }
 // Плавне розкриття: <details> перемикається миттєво, тож відкриваємо самі,
