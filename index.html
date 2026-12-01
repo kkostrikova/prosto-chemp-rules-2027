@@ -93,6 +93,25 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 .gallery .el-card{cursor:zoom-in;transition:.22s}.gallery .el-card:hover{transform:translateY(-4px) scale(1.015);box-shadow:0 15px 35px rgba(0,0,0,.35)}
 .img-modal{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:24px;background:rgba(0,0,0,.88);backdrop-filter:blur(8px)}.img-modal.open{display:grid}.img-modal img{max-width:min(920px,92vw);max-height:84vh;border-radius:18px;background:white;box-shadow:0 25px 80px rgba(0,0,0,.6)}.img-close{position:absolute;right:24px;top:20px;width:44px;height:44px;border-radius:50%;border:1px solid #444;background:#111;color:white;font-size:24px;cursor:pointer}
 .quick-dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:45;display:flex;gap:6px;padding:6px;border:1px solid #31353d;border-radius:18px;background:rgba(8,9,11,.86);backdrop-filter:blur(14px);box-shadow:0 14px 45px rgba(0,0,0,.4)}.quick-dock a{text-decoration:none;font-size:11px;font-weight:900;padding:10px 12px;border-radius:12px;color:#cdd0d6}.quick-dock a:hover{background:#171a20;color:white}.quick-dock a.hot{background:var(--pink);color:white}.quick-dock a.go{border:1px solid #baff0066;color:var(--lime)}
+.tm-wrap{border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(145deg,#11141a,#090a0d);padding:20px}
+.tm-note{display:flex;gap:10px;align-items:flex-start;background:rgba(255,10,120,.09);border:1px solid rgba(255,10,120,.35);border-radius:14px;padding:12px 14px;margin-bottom:18px}
+.tm-note b{color:var(--pink)}
+.tm-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tm-tabs button{font:inherit;font-size:14px;font-weight:600;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer}
+.tm-tabs button[aria-pressed="true"]{background:var(--pink);border-color:var(--pink);color:#fff}
+.tm-search{width:100%;max-width:340px;font:inherit;font-size:15px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-bottom:16px}
+.tm-search:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.tm-list{display:flex;flex-direction:column}
+.tm-head{margin:18px 0 6px;font-weight:800;letter-spacing:-.01em;font-size:17px}
+.tm-head.lv2{font-size:15px;color:var(--lime);margin-top:14px}
+.tm-head.lv3{font-size:14px;color:var(--muted);font-weight:600;margin-top:10px}
+.tm-row{display:flex;gap:14px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line)}
+.tm-row .tm-t{font-variant-numeric:tabular-nums;color:var(--pink);font-weight:700;min-width:58px}
+.tm-row .tm-n{flex:1;min-width:0;overflow-wrap:anywhere}
+.tm-row .tm-c{color:var(--muted);font-size:13px;text-align:right;overflow-wrap:anywhere}
+.tm-row.hit{background:rgba(186,255,0,.08);border-radius:8px}
+.tm-empty{color:var(--muted);padding:14px 0}
+@media(max-width:560px){.tm-row{flex-wrap:wrap;gap:4px 12px}.tm-row .tm-c{text-align:left;width:100%}}
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .5s ease,transform .5s ease}.reveal.in{opacity:1;transform:none}
 @media(max-width:1050px){.category-grid{grid-template-columns:repeat(3,1fr)}}
 
@@ -509,7 +528,7 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 </head>
 <body>
 <div class="grain"></div>
-<header><div class="nav"><a class="brand" href="#top"><span class="brand-mark">P4</span><span>PROSTO <b>CHEMP</b> / RULES HUB</span></a><button class="mobile-menu" aria-label="Меню">☰</button><nav class="navlinks"><a href="#start">Старт</a><a href="https://polecompetition.com/" target="_blank" rel="noopener">Подати заявку</a><a href="#art-description">ART</a><a href="#compulsory">SPORT</a><a href="#agreements">Угоди</a><a href="#oscar">OSCAR</a><a href="#full-rules">Правила</a></nav></div></header>
+<header><div class="nav"><a class="brand" href="#top"><span class="brand-mark">P4</span><span>PROSTO <b>CHEMP</b> / RULES HUB</span></a><button class="mobile-menu" aria-label="Меню">☰</button><nav class="navlinks"><a href="#start">Старт</a><a href="https://polecompetition.com/" target="_blank" rel="noopener">Подати заявку</a><a href="#timing">Таймінг</a><a href="#art-description">ART</a><a href="#compulsory">SPORT</a><a href="#agreements">Угоди</a><a href="#oscar">OSCAR</a><a href="#full-rules">Правила</a></nav></div></header>
 <main id="top">
 <section class="hero">
 <div><div class="eyebrow">Єдиний центр правил · сезон 2027</div><h1>RULES <span class="brush">HUB</span></h1><p>Дедлайни, оплата, музика, форми, категорії, чекліст спортсмена та підписання угод — в одному місці. Повний офіційний документ можна завантажити окремо.</p><div class="hero-actions"><a class="btn pink" href="#start">Почати →</a><a class="btn lime" href="rules-official-2026.pdf" download>Завантажити правила PDF ↓</a></div><div class="source-note">Ключові умови платформи сформовано з документа «Правила та положення 2027». Повний офіційний документ доступний для завантаження.</div></div>
@@ -554,6 +573,19 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 <label class="fee-choice vpo"><input id="vpo" type="checkbox"><span><b>Знижка ВПО 10%</b><small>За умови надання довідки. Знижка рахується тільки на соло-категорії.</small></span><strong>−10%</strong></label>
 </div>
 <div class="fee-summary"><div class="mini">Розрахунок</div><div class="sum" id="feeSum">2 800 грн</div><div id="feeBreakdown" class="fee-breakdown"></div><div class="fee-note" id="feeNote"></div><div style="margin-top:14px"><a class="btn lime" href="#payment-details">Перейти до оплати ↓</a></div></div>
+</div>
+</section>
+
+<section class="section" id="timing">
+<div class="section-title">
+  <div><div class="eyebrow">Schedule</div><h2>Таймінг <em>змагань</em></h2></div>
+  <div class="section-sub">Орієнтовний порядок виступів по днях. Знайдіть себе пошуком за прізвищем — своїм або тренера.</div>
+</div>
+<div class="tm-wrap reveal">
+  <div class="tm-note"><span>&#9888;&#65039;</span><div><b>Таймінг попередній.</b> Можливі скасування заявок, обʼєднання категорій і зсуви часу. Остаточний порядок оголосимо окремо — перевіряйте сторінку напередодні.</div></div>
+  <div class="tm-tabs" id="tmTabs" role="group" aria-label="День"></div>
+  <input type="search" class="tm-search" id="tmSearch" placeholder="Пошук за прізвищем або тренером" autocomplete="off">
+  <div class="tm-list" id="tmList"><p class="tm-empty">Завантажуємо таймінг…</p></div>
 </div>
 </section>
 
@@ -1456,6 +1488,108 @@ function elImg(el){
   if(el.photo) return 'assets/'+String(el.photo).replace(/^assets\//,'');
   return el.driveId?`https://drive.google.com/thumbnail?id=${encodeURIComponent(el.driveId)}&sz=w400`:'';
 }
+// ---- Таймінг. Дані беруться з опублікованої Google-таблиці, тож організатор
+// править розклад у себе, а сторінка підхоплює зміни без жодних публікацій.
+const TM_BASE='https://docs.google.com/spreadsheets/d/e/2PACX-1vSUSGQuD-uC_oIIa0iJeFMAY1ewCQoaU4VF-P1S76FejSxCx6TckQGaJ3hXnItvLIHBadDEEYJ1FOuF/pub?single=true&output=csv&gid=';
+const TM_DAYS=[
+  {label:'Четвер',   date:'14.01', gid:'1888788810'},
+  {label:'Пʼятниця', date:'15.01', gid:'1099897331'},
+  {label:'Субота',   date:'16.01', gid:'571432021'},
+  {label:'Неділя',   date:'17.01', gid:'1840959215'}
+];
+const tmCache={};
+let tmDay=0;
+
+function tmParseCsv(text){
+  const rows=[]; let row=[], val='', q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){val+='"';i++;} else q=false; }
+      else val+=c;
+    } else if(c==='"') q=true;
+    else if(c===','){ row.push(val); val=''; }
+    else if(c==='\n'){ row.push(val); rows.push(row); row=[]; val=''; }
+    else if(c!=='\r') val+=c;
+  }
+  if(val!==''||row.length){ row.push(val); rows.push(row); }
+  return rows;
+}
+function tmTime(v){
+  const m=String(v||'').match(/^(\d{1,2}):(\d{2})/);
+  return m ? m[1].padStart(2,'0')+':'+m[2] : '';
+}
+function tmRenderTabs(){
+  const box=document.getElementById('tmTabs');
+  if(!box) return;
+  box.textContent='';
+  TM_DAYS.forEach((d,i)=>{
+    if(!d.gid) return;
+    const b=document.createElement('button');
+    b.type='button'; b.textContent=d.label+' · '+d.date;
+    b.setAttribute('aria-pressed', String(i===tmDay));
+    b.addEventListener('click',()=>{tmDay=i;tmRenderTabs();tmLoad();});
+    box.appendChild(b);
+  });
+}
+function tmRender(rows){
+  const list=document.getElementById('tmList');
+  const q=(document.getElementById('tmSearch').value||'').trim().toLowerCase();
+  list.textContent='';
+  let shown=0;
+  rows.forEach(r=>{
+    const t=tmTime(r[0]), label=(r[1]||'').trim(), who=(r[2]||'').trim(), coach=(r[3]||'').trim();
+    if(who){
+      const hit=q && ((who+' '+coach).toLowerCase().includes(q));
+      if(q && !hit) return;
+      shown++;
+      const div=document.createElement('div'); div.className='tm-row'+(hit?' hit':'');
+      const a=document.createElement('span'); a.className='tm-t'; a.textContent=t;
+      const b=document.createElement('span'); b.className='tm-n'; b.textContent=who;
+      const c=document.createElement('span'); c.className='tm-c'; c.textContent=coach;
+      div.appendChild(a); div.appendChild(b); div.appendChild(c);
+      list.appendChild(div);
+    } else if(label && !q){
+      const low=label.toLowerCase();
+      const lvl=/sport|genre|art|гамак/.test(low)&&!/·/.test(label) ? '' : (/·/.test(label) ? ' lv2' : ' lv3');
+      const h=document.createElement('div'); h.className='tm-head'+lvl;
+      h.textContent=(t?t+'  ':'')+label;
+      list.appendChild(h);
+    }
+  });
+  if(!shown && q){
+    const p=document.createElement('p'); p.className='tm-empty';
+    p.textContent='За цим запитом у цьому дні нікого немає. Спробуйте інший день або іншу частину прізвища.';
+    list.appendChild(p);
+  }
+}
+function tmLoad(){
+  const day=TM_DAYS[tmDay], list=document.getElementById('tmList');
+  if(!day||!day.gid) return;
+  if(tmCache[day.gid]){ tmRender(tmCache[day.gid]); return; }
+  list.textContent=''; const p=document.createElement('p'); p.className='tm-empty';
+  p.textContent='Завантажуємо таймінг…'; list.appendChild(p);
+  fetch(TM_BASE+day.gid).then(r=>{ if(!r.ok) throw new Error(r.status); return r.text(); })
+    .then(txt=>{ tmCache[day.gid]=tmParseCsv(txt).slice(2); tmRender(tmCache[day.gid]); })
+    .catch(()=>{
+      list.textContent='';
+      const e=document.createElement('p'); e.className='tm-empty';
+      e.textContent='Не вдалося завантажити таймінг. Оновіть сторінку за хвилину.';
+      list.appendChild(e);
+    });
+}
+(function tmInit(){
+  const box=document.getElementById('tmTabs');
+  if(!box) return;
+  tmDay=TM_DAYS.findIndex(d=>d.gid);
+  if(tmDay<0){ tmDay=0; return; }
+  tmRenderTabs();
+  const s=document.getElementById('tmSearch');
+  let t=null;
+  s.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{const c=tmCache[TM_DAYS[tmDay].gid]; if(c) tmRender(c);},150);});
+  tmLoad();
+})();
+
 function photoSrc(value){
   const v=String(value||'').trim();
   return /[/.]/.test(v)?'assets/'+v.replace(/^assets\//,'')
