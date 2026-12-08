@@ -556,7 +556,7 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 </head>
 <body>
 <div class="grain"></div>
-<header><div class="nav"><a class="brand" href="#top"><span class="brand-mark">P4</span><span>PROSTO <b>CHEMP</b> / RULES HUB</span></a><button class="mobile-menu" aria-label="Меню">☰</button><nav class="navlinks"><a href="#start">Старт</a><a href="https://polecompetition.com/" target="_blank" rel="noopener">Подати заявку</a><a href="#timing">Таймінг</a><a href="#art-description">ART</a><a href="#compulsory">SPORT</a><a href="#agreements">Угоди</a><a href="#oscar">OSCAR</a><a href="#full-rules">Правила</a></nav></div></header>
+<header><div class="nav"><a class="brand" href="#top"><span class="brand-mark">P4</span><span>PROSTO <b>CHEMP</b> / RULES HUB</span></a><button class="mobile-menu" aria-label="Меню">☰</button><nav class="navlinks"><a href="#start">Старт</a><a href="https://polecompetition.com/" target="_blank" rel="noopener">Подати заявку</a><a href="#timing">Таймінг</a><a href="#ready">Готовність</a><a href="#art-description">ART</a><a href="#compulsory">SPORT</a><a href="#agreements">Угоди</a><a href="#oscar">OSCAR</a><a href="#full-rules">Правила</a></nav></div></header>
 <main id="top">
 <section class="hero">
 <div><div class="eyebrow">Єдиний центр правил · сезон 2027</div><h1>RULES <span class="brush">HUB</span></h1><p>Дедлайни, оплата, музика, форми, категорії, чекліст спортсмена та підписання угод — в одному місці. Повний офіційний документ можна завантажити окремо.</p><div class="hero-actions"><a class="btn pink" href="#start">Почати →</a><a class="btn lime" href="rules-official-2026.pdf" download>Завантажити правила PDF ↓</a></div><div class="source-note">Ключові умови платформи сформовано з документа «Правила та положення 2027». Повний офіційний документ доступний для завантаження.</div></div>
@@ -1894,8 +1894,8 @@ function rdRender(){
     n.textContent=r[2];
     const c=document.createElement('span'); c.className='tm-c'; c.textContent=r[4]||'';
     d.appendChild(t); d.appendChild(n);
-    if(r[6]==='—'){ const s=document.createElement('span'); s.className='rd-badge bad'; s.textContent='нема опису'; n.appendChild(s); }
-    if(r[7]==='—'){ const s=document.createElement('span'); s.className='rd-badge bad'; s.textContent='нема елементів'; n.appendChild(s); }
+    if(r[6]==='—'){ const s=document.createElement('span'); s.className='rd-badge bad'; s.textContent='немає опису'; n.appendChild(s); }
+    if(r[7]==='—'){ const s=document.createElement('span'); s.className='rd-badge bad'; s.textContent='немає елементів'; n.appendChild(s); }
     if(r[6]!=='—'&&r[7]!=='—'){ const s=document.createElement('span'); s.className='rd-badge ok'; s.textContent='готово'; n.appendChild(s); }
     d.appendChild(c); box.appendChild(d);
   });
