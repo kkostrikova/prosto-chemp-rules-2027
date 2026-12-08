@@ -576,7 +576,7 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 
 <div class="quick-card lime" id="quickTry" hidden><div class="quick-top"><span class="quick-num">00 · ПРОБА СНАРЯДА</span><span class="quick-icon">⌁</span></div><h3>Коли моя проба</h3><p>Порядок проби снаряда по тренерах — зранку перед виступами та у великих перервах. Пошук за прізвищем тренера.</p><div class="card-actions"><a class="btn lime" href="#timing" data-tm-try="1">Дивитися пробу</a></div></div>
 
-<div class="quick-card" id="quickReady" hidden><div class="quick-top"><span class="quick-num">00 · ГОТОВНІСТЬ</span><span class="quick-icon">✓</span></div><h3>Що ще не подано</h3><p>Для тренерів: список ваших спортсменок із позначками, у кого бракує опису для ведучої чи обовʼязкових елементів.</p><div class="card-actions"><a class="btn pink" href="#ready">Перевірити студію</a></div></div>
+<div class="quick-card" id="quickReady" hidden><div class="quick-top"><span class="quick-num">00 · ГОТОВНІСТЬ</span><span class="quick-icon">✓</span></div><h3>Що ще не подано</h3><p>Для тренерів: список ваших спортсменок із позначками, у кого бракує обовʼязкових елементів або музики.</p><div class="card-actions"><a class="btn pink" href="#ready">Перевірити студію</a></div></div>
 
 <div class="quick-card"><div class="quick-top"><span class="quick-num">01 · РЕЄСТРАЦІЯ</span><span class="quick-icon">↗</span></div><h3>Подати заявку</h3><p>Онлайн-реєстрація та кабінет спортсмена.</p><a class="btn pink" href="https://polecompetition.com/" target="_blank" rel="noopener">Відкрити кабінет ↗</a></div>
 
@@ -627,7 +627,7 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 <section class="section" id="ready" hidden>
 <div class="section-title">
   <div><div class="eyebrow">Checklist</div><h2>Готовність <em>студії</em></h2></div>
-  <div class="section-sub">Що ще не подано по ваших спортсменках: опис номера для ведучої та обовʼязкові елементи. Введіть своє прізвище як тренера.</div>
+  <div class="section-sub">Що ще не подано по ваших спортсменках: обовʼязкові елементи та музика. Опис номера для ведучої — за бажанням, його відсутність нічого не порушує. Введіть своє прізвище як тренера.</div>
 </div>
 <div class="tm-wrap reveal">
   <div class="tm-note"><span>&#9888;&#65039;</span><div><b>Дані оновлюються вручну.</b> Якщо ви подали щойно, тут воно зʼявиться після наступного оновлення. Якщо подавали давно, а тут порожньо — напишіть організатору, швидше за все не збіглося написання прізвища.</div></div>
@@ -1827,17 +1827,22 @@ function rdLoad(){
       box.appendChild(e);
     });
 }
+// Колонка «Музика» зʼявляється в підсумках лише тоді, коли її почали заповнювати.
+function rdHasMuz(){
+  return rdRows.some(r=>r[8]==='—'||r[8]==='є');
+}
 function rdCoaches(){
   const m=new Map();
   rdRows.forEach(r=>{
     const c=(r[3]||'').trim(); if(!c) return;
-    const o=m.get(c)||{name:c,total:0,opys:0,elem:0};
+    const o=m.get(c)||{name:c,total:0,opys:0,elem:0,muz:0};
     o.total++;
     if(r[6]==='—') o.opys++;
     if(r[7]==='—') o.elem++;
+    if(r[8]==='—') o.muz++;
     m.set(c,o);
   });
-  return [...m.values()].sort((a,b)=>(b.opys+b.elem)-(a.opys+a.elem)||a.name.localeCompare(b.name,'uk'));
+  return [...m.values()].sort((a,b)=>(b.elem+b.muz)-(a.elem+a.muz)||a.name.localeCompare(b.name,'uk'));
 }
 function rdStat(box,cls,num,label){
   const d=document.createElement('div'); d.className='rd-stat '+cls;
@@ -1856,9 +1861,10 @@ function rdRender(){
   if(!q){
     const list=rdCoaches();
     const sum=document.createElement('div'); sum.className='rd-sum';
-    rdStat(sum,'bad',list.reduce((s,c)=>s+c.opys,0),'без опису для ведучої');
     rdStat(sum,'bad',list.reduce((s,c)=>s+c.elem,0),'без обовʼязкових елементів');
-    rdStat(sum,'ok',list.filter(c=>!c.opys&&!c.elem).length,'тренерів без боргів');
+    if(rdHasMuz()) rdStat(sum,'bad',list.reduce((s,c)=>s+c.muz,0),'без музики');
+    rdStat(sum,'ok',list.filter(c=>!c.elem&&!c.muz).length,'тренерів без боргів');
+    rdStat(sum,'',rdRows.filter(r=>r[6]==='є').length,'описів для ведучої подано (за бажанням)');
     box.appendChild(sum);
     const det=document.createElement('details'); det.className='tm-grp lv1';
     const head=document.createElement('summary');
@@ -1874,9 +1880,9 @@ function rdRender(){
       const n=document.createElement('span'); n.className='rd-nm'; n.textContent=c.name;
       const t=document.createElement('span'); t.className='rd-ct'; t.textContent=c.total+' виступ.';
       b.appendChild(n); b.appendChild(t);
-      if(c.opys){ const s=document.createElement('span'); s.className='rd-badge bad'; s.textContent='опис: '+c.opys; b.appendChild(s); }
       if(c.elem){ const s=document.createElement('span'); s.className='rd-badge bad'; s.textContent='елементи: '+c.elem; b.appendChild(s); }
-      if(!c.opys&&!c.elem){ const s=document.createElement('span'); s.className='rd-badge ok'; s.textContent='усе здано'; b.appendChild(s); }
+      if(c.muz){ const s=document.createElement('span'); s.className='rd-badge bad'; s.textContent='музика: '+c.muz; b.appendChild(s); }
+      if(!c.elem&&!c.muz){ const s=document.createElement('span'); s.className='rd-badge ok'; s.textContent='усе здано'; b.appendChild(s); }
       b.addEventListener('click',()=>{ const f=document.getElementById('rdSearch'); f.value=c.name; rdRender(); f.scrollIntoView({block:'start',behavior:'smooth'}); });
       inner.appendChild(b);
     });
@@ -1889,10 +1895,11 @@ function rdRender(){
     box.appendChild(p); return;
   }
   const sum=document.createElement('div'); sum.className='rd-sum';
-  const o=mine.filter(r=>r[6]==='—').length, e=mine.filter(r=>r[7]==='—').length;
-  rdStat(sum,o?'bad':'ok',o,'без опису для ведучої');
+  const e=mine.filter(r=>r[7]==='—').length, mz=mine.filter(r=>r[8]==='—').length;
   rdStat(sum,e?'bad':'ok',e,'без обовʼязкових елементів');
+  if(rdHasMuz()) rdStat(sum,mz?'bad':'ok',mz,'без музики');
   rdStat(sum,'ok',mine.length,'виступів усього');
+  rdStat(sum,'',mine.filter(r=>r[6]==='є').length,'описів подано (за бажанням)');
   box.appendChild(sum);
   let day='';
   mine.forEach(r=>{
@@ -1903,9 +1910,10 @@ function rdRender(){
     n.textContent=r[2];
     const c=document.createElement('span'); c.className='tm-c'; c.textContent=r[4]||'';
     d.appendChild(t); d.appendChild(n);
-    if(r[6]==='—'){ const s=document.createElement('span'); s.className='rd-badge bad'; s.textContent='немає опису'; n.appendChild(s); }
+    if(r[6]==='є'){ const s=document.createElement('span'); s.className='rd-badge ok'; s.textContent='опис є'; n.appendChild(s); }
     if(r[7]==='—'){ const s=document.createElement('span'); s.className='rd-badge bad'; s.textContent='немає елементів'; n.appendChild(s); }
-    if(r[6]!=='—'&&r[7]!=='—'){ const s=document.createElement('span'); s.className='rd-badge ok'; s.textContent='готово'; n.appendChild(s); }
+    if(r[8]==='—'){ const s=document.createElement('span'); s.className='rd-badge bad'; s.textContent='немає музики'; n.appendChild(s); }
+    if(r[7]!=='—'&&r[8]!=='—'){ const s=document.createElement('span'); s.className='rd-badge ok'; s.textContent='готово'; n.appendChild(s); }
     d.appendChild(c); box.appendChild(d);
   });
 }
