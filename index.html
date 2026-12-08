@@ -139,6 +139,9 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 .rd-badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;margin-left:6px;white-space:nowrap}
 .rd-badge.bad{background:rgba(255,10,120,.16);color:var(--pink)}
 .rd-badge.ok{background:rgba(186,255,0,.14);color:var(--lime)}
+.rd-badge.opt{background:rgba(255,255,255,.06);color:var(--muted)}
+.rd-legend{color:var(--muted);font-size:13px;margin:0 0 14px;display:flex;gap:14px;flex-wrap:wrap}
+.rd-legend b{color:var(--text);font-weight:600}
 .rd-day{font-weight:700;font-size:15px;color:var(--lime);padding:14px 2px 4px}
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .5s ease,transform .5s ease}.reveal.in{opacity:1;transform:none}
 @media(max-width:1050px){.category-grid{grid-template-columns:repeat(3,1fr)}}
@@ -632,6 +635,7 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 <div class="tm-wrap reveal">
   <div class="tm-note"><span>&#9888;&#65039;</span><div><b>Дані оновлюються вручну.</b> Якщо ви подали щойно, тут воно зʼявиться після наступного оновлення. Якщо подавали давно, а тут порожньо — напишіть організатору, швидше за все не збіглося написання прізвища.</div></div>
   <input type="search" class="tm-search" id="rdSearch" placeholder="Прізвище тренера" autocomplete="off">
+  <p class="rd-legend"><span><b>&#10003; музика</b> — трек подано</span><span><b>&#10007; музика</b> — не подано</span><span><b>&#10003; елементи</b> — обовʼязкові елементи подано (тільки SPORT)</span><span><b>опис</b> — для ведучої, за бажанням, сірим</span></p>
   <div id="rdOut"><p class="tm-empty">Завантажуємо…</p></div>
 </div>
 </section>
@@ -1910,10 +1914,11 @@ function rdRender(){
     n.textContent=r[2];
     const c=document.createElement('span'); c.className='tm-c'; c.textContent=r[4]||'';
     d.appendChild(t); d.appendChild(n);
-    if(r[6]==='є'){ const s=document.createElement('span'); s.className='rd-badge ok'; s.textContent='опис є'; n.appendChild(s); }
-    if(r[7]==='—'){ const s=document.createElement('span'); s.className='rd-badge bad'; s.textContent='немає елементів'; n.appendChild(s); }
-    if(r[8]==='—'){ const s=document.createElement('span'); s.className='rd-badge bad'; s.textContent='немає музики'; n.appendChild(s); }
-    if(r[7]!=='—'&&r[8]!=='—'){ const s=document.createElement('span'); s.className='rd-badge ok'; s.textContent='готово'; n.appendChild(s); }
+    // показуємо всі пункти завжди: галочка або хрестик, підписані словами
+    const mark=(txt,cls)=>{ const s=document.createElement('span'); s.className='rd-badge '+cls; s.textContent=txt; n.appendChild(s); };
+    mark((r[8]==='є'?'\u2713':'\u2717')+' музика', r[8]==='є'?'ok':'bad');
+    if(r[7]) mark((r[7]==='є'?'\u2713':'\u2717')+' елементи', r[7]==='є'?'ok':'bad');
+    if(r[6]) mark((r[6]==='є'?'\u2713':'\u2717')+' опис', r[6]==='є'?'ok':'opt');
     d.appendChild(c); box.appendChild(d);
   });
 }
