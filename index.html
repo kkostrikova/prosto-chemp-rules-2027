@@ -126,6 +126,20 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 @media(max-width:560px){.tm-row{flex-wrap:wrap;gap:4px 12px}.tm-row .tm-c{text-align:left;width:100%}}
 .tm-row.hit{background:rgba(186,255,0,.08);border-radius:8px}
 .tm-empty{color:var(--muted);padding:14px 0}
+.rd-sum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.rd-stat{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.rd-stat b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.rd-stat span{color:var(--muted);font-size:13px}
+.rd-stat.bad b{color:var(--pink)}
+.rd-stat.ok b{color:var(--lime)}
+.rd-coach{display:flex;gap:12px;align-items:baseline;width:100%;text-align:left;font:inherit;color:var(--text);background:none;border:0;border-top:1px solid var(--line);padding:10px 2px;cursor:pointer}
+.rd-coach:hover{background:rgba(186,255,0,.06)}
+.rd-coach .rd-nm{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.rd-coach .rd-ct{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rd-badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;margin-left:6px;white-space:nowrap}
+.rd-badge.bad{background:rgba(255,10,120,.16);color:var(--pink)}
+.rd-badge.ok{background:rgba(186,255,0,.14);color:var(--lime)}
+.rd-day{font-weight:700;font-size:15px;color:var(--lime);padding:14px 2px 4px}
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .5s ease,transform .5s ease}.reveal.in{opacity:1;transform:none}
 @media(max-width:1050px){.category-grid{grid-template-columns:repeat(3,1fr)}}
 
@@ -562,6 +576,8 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 
 <div class="quick-card lime" id="quickTry" hidden><div class="quick-top"><span class="quick-num">00 · ПРОБА СНАРЯДА</span><span class="quick-icon">⌁</span></div><h3>Коли моя проба</h3><p>Порядок проби снаряда по тренерах — зранку перед виступами та у великих перервах. Пошук за прізвищем тренера.</p><div class="card-actions"><a class="btn lime" href="#timing" data-tm-try="1">Дивитися пробу</a></div></div>
 
+<div class="quick-card" id="quickReady" hidden><div class="quick-top"><span class="quick-num">00 · ГОТОВНІСТЬ</span><span class="quick-icon">✓</span></div><h3>Що ще не подано</h3><p>Для тренерів: список ваших спортсменок із позначками, у кого бракує опису для ведучої чи обовʼязкових елементів.</p><div class="card-actions"><a class="btn pink" href="#ready">Перевірити студію</a></div></div>
+
 <div class="quick-card"><div class="quick-top"><span class="quick-num">01 · РЕЄСТРАЦІЯ</span><span class="quick-icon">↗</span></div><h3>Подати заявку</h3><p>Онлайн-реєстрація та кабінет спортсмена.</p><a class="btn pink" href="https://polecompetition.com/" target="_blank" rel="noopener">Відкрити кабінет ↗</a></div>
 
 <div class="quick-card lime"><div class="quick-top"><span class="quick-num">02 · ВНЕСОК</span><span class="quick-icon">∑</span></div><h3>Калькулятор внеску</h3><p>Соло, кілька дуетів, група та знижка ВПО — з автоматичним підрахунком.</p><a class="btn lime" href="#fees">Розрахувати внесок ↓</a></div>
@@ -605,6 +621,18 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
   <div class="tm-tabs tm-mode" id="tmMode" role="group" aria-label="Що показати" hidden></div>
   <input type="search" class="tm-search" id="tmSearch" placeholder="Пошук за прізвищем або тренером" autocomplete="off">
   <div class="tm-list" id="tmList"><p class="tm-empty">Завантажуємо таймінг…</p></div>
+</div>
+</section>
+
+<section class="section" id="ready" hidden>
+<div class="section-title">
+  <div><div class="eyebrow">Checklist</div><h2>Готовність <em>студії</em></h2></div>
+  <div class="section-sub">Що ще не подано по ваших спортсменках: опис номера для ведучої та обовʼязкові елементи. Введіть своє прізвище як тренера.</div>
+</div>
+<div class="tm-wrap reveal">
+  <div class="tm-note"><span>&#9888;&#65039;</span><div><b>Дані оновлюються вручну.</b> Якщо ви подали щойно, тут воно зʼявиться після наступного оновлення. Якщо подавали давно, а тут порожньо — напишіть організатору, швидше за все не збіглося написання прізвища.</div></div>
+  <input type="search" class="tm-search" id="rdSearch" placeholder="Прізвище тренера" autocomplete="off">
+  <div id="rdOut"><p class="tm-empty">Завантажуємо…</p></div>
 </div>
 </section>
 
@@ -1778,6 +1806,107 @@ function tmTryLoad(){
       list.appendChild(e);
     });
 }
+
+// ── Готовність студії ───────────────────────────────────────────────
+// Аркуш «Готовність» у тій самій таблиці, що й таймінг.
+const RD_GID='';
+let rdRows=null;
+function rdLoad(){
+  const box=document.getElementById('rdOut'), sec=document.getElementById('ready');
+  if(!sec) return;
+  if(!RD_GID){ sec.hidden=true; return; }
+  sec.hidden=false;
+  const card=document.getElementById('quickReady');
+  if(card) card.hidden=false;
+  fetch(TM_BASE+RD_GID).then(r=>{ if(!r.ok) throw new Error(r.status); return r.text(); })
+    .then(txt=>{ rdRows=tmParseCsv(txt).slice(2).filter(r=>r[2]&&r[2].trim()); rdRender(); })
+    .catch(()=>{
+      box.textContent='';
+      const e=document.createElement('p'); e.className='tm-empty';
+      e.textContent='Не вдалося завантажити дані. Оновіть сторінку за хвилину.';
+      box.appendChild(e);
+    });
+}
+function rdCoaches(){
+  const m=new Map();
+  rdRows.forEach(r=>{
+    const c=(r[3]||'').trim(); if(!c) return;
+    const o=m.get(c)||{name:c,total:0,opys:0,elem:0};
+    o.total++;
+    if(r[6]==='—') o.opys++;
+    if(r[7]==='—') o.elem++;
+    m.set(c,o);
+  });
+  return [...m.values()].sort((a,b)=>(b.opys+b.elem)-(a.opys+a.elem)||a.name.localeCompare(b.name,'uk'));
+}
+function rdStat(box,cls,num,label){
+  const d=document.createElement('div'); d.className='rd-stat '+cls;
+  const b=document.createElement('b'); b.textContent=num;
+  const s=document.createElement('span'); s.textContent=label;
+  d.appendChild(b); d.appendChild(s); box.appendChild(d);
+}
+function rdRender(){
+  const box=document.getElementById('rdOut');
+  const q=(document.getElementById('rdSearch').value||'').trim().toLowerCase();
+  box.textContent='';
+  if(!rdRows||!rdRows.length){
+    const p=document.createElement('p'); p.className='tm-empty'; p.textContent='Даних поки немає.';
+    box.appendChild(p); return;
+  }
+  if(!q){
+    const list=rdCoaches();
+    const sum=document.createElement('div'); sum.className='rd-sum';
+    rdStat(sum,'bad',list.reduce((s,c)=>s+c.opys,0),'без опису для ведучої');
+    rdStat(sum,'bad',list.reduce((s,c)=>s+c.elem,0),'без обовʼязкових елементів');
+    rdStat(sum,'ok',list.filter(c=>!c.opys&&!c.elem).length,'тренерів без боргів');
+    box.appendChild(sum);
+    list.forEach(c=>{
+      const b=document.createElement('button'); b.type='button'; b.className='rd-coach';
+      const n=document.createElement('span'); n.className='rd-nm'; n.textContent=c.name;
+      const t=document.createElement('span'); t.className='rd-ct'; t.textContent=c.total+' виступ.';
+      b.appendChild(n); b.appendChild(t);
+      if(c.opys){ const s=document.createElement('span'); s.className='rd-badge bad'; s.textContent='опис: '+c.opys; b.appendChild(s); }
+      if(c.elem){ const s=document.createElement('span'); s.className='rd-badge bad'; s.textContent='елементи: '+c.elem; b.appendChild(s); }
+      if(!c.opys&&!c.elem){ const s=document.createElement('span'); s.className='rd-badge ok'; s.textContent='усе здано'; b.appendChild(s); }
+      b.addEventListener('click',()=>{ const f=document.getElementById('rdSearch'); f.value=c.name; rdRender(); f.scrollIntoView({block:'start',behavior:'smooth'}); });
+      box.appendChild(b);
+    });
+    return;
+  }
+  const mine=rdRows.filter(r=>(r[3]||'').toLowerCase().includes(q));
+  if(!mine.length){
+    const p=document.createElement('p'); p.className='tm-empty';
+    p.textContent='Тренера з таким прізвищем не знайшли. Перевірте написання або подивіться список нижче — очистіть поле пошуку.';
+    box.appendChild(p); return;
+  }
+  const sum=document.createElement('div'); sum.className='rd-sum';
+  const o=mine.filter(r=>r[6]==='—').length, e=mine.filter(r=>r[7]==='—').length;
+  rdStat(sum,o?'bad':'ok',o,'без опису для ведучої');
+  rdStat(sum,e?'bad':'ok',e,'без обовʼязкових елементів');
+  rdStat(sum,'ok',mine.length,'виступів усього');
+  box.appendChild(sum);
+  let day='';
+  mine.forEach(r=>{
+    if(r[0]!==day){ day=r[0]; const h=document.createElement('div'); h.className='rd-day'; h.textContent=day; box.appendChild(h); }
+    const d=document.createElement('div'); d.className='tm-row';
+    const t=document.createElement('span'); t.className='tm-t'; t.textContent=r[1]||'';
+    const n=document.createElement('span'); n.className='tm-n';
+    n.textContent=r[2];
+    const c=document.createElement('span'); c.className='tm-c'; c.textContent=r[4]||'';
+    d.appendChild(t); d.appendChild(n);
+    if(r[6]==='—'){ const s=document.createElement('span'); s.className='rd-badge bad'; s.textContent='нема опису'; n.appendChild(s); }
+    if(r[7]==='—'){ const s=document.createElement('span'); s.className='rd-badge bad'; s.textContent='нема елементів'; n.appendChild(s); }
+    if(r[6]!=='—'&&r[7]!=='—'){ const s=document.createElement('span'); s.className='rd-badge ok'; s.textContent='готово'; n.appendChild(s); }
+    d.appendChild(c); box.appendChild(d);
+  });
+}
+(function rdInit(){
+  const f=document.getElementById('rdSearch');
+  if(!f) return;
+  let t=null;
+  f.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{ if(rdRows) rdRender(); },150);});
+  rdLoad();
+})();
 
 (function tmInit(){
   const box=document.getElementById('tmTabs');
