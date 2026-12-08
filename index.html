@@ -1577,7 +1577,7 @@ function tmTryGroups(rows,day){
       g.rows.push({t:t, who:label, count:n});
       return;
     }
-    if(/^(Ранок|Велика перерва|Вечірня проба)/.test(label)){
+    if(/^(Ранок|Вечірня проба)/.test(label)||/перерва/i.test(label)){
       g={label:label, time:t, rows:[], notes:[]}; out.push(g); return;
     }
     if(g) g.notes.push({t:t, label:label});
@@ -1647,6 +1647,13 @@ function tmTree(rows){
     }
     if(!label) return;
     const low=label.toLowerCase();
+    if(/перерв|кінець дня|хвилина мовчання|відкритт|початок виступ|нагородженн/.test(low)){
+      const ev={event:true,t,label};
+      if(/кінець дня/.test(low)){ root.push(ev); l1=null; l2=null; l3=null; return; }
+      const host=l3||l2||l1;
+      if(host) host.kids.push(ev); else root.push(ev);
+      return;
+    }
     if(/sport|genre|art|гамак/.test(low)&&!label.includes('·')){
       l1=node(label,t,1); root.push(l1); l2=null; l3=null;
     } else if(label.includes('·')){
@@ -1660,10 +1667,11 @@ function tmTree(rows){
   return root;
 }
 function tmCount(n){
+  if(n.event) return 0;
   return n.rows.length + n.kids.reduce((s,k)=>s+tmCount(k),0);
 }
 function tmSpan(n){
-  const all=[]; (function walk(x){ x.rows.forEach(r=>all.push(r.t)); x.kids.forEach(walk); })(n);
+  const all=[]; (function walk(x){ if(x.event) return; x.rows.forEach(r=>all.push(r.t)); x.kids.forEach(walk); })(n);
   if(!all.length) return n.time||'';
   return all[0]===all[all.length-1] ? all[0] : all[0]+'–'+all[all.length-1];
 }
