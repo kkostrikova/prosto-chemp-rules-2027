@@ -560,6 +560,8 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 <div class="quick-grid reveal">
 <div class="quick-card lime"><div class="quick-top"><span class="quick-num">00 · ТАЙМІНГ</span><span class="quick-icon">◷</span></div><h3>Коли мій виступ</h3><p>Порядок виступів на всі чотири дні. Пошук за прізвищем — своїм або тренера. Таймінг попередній.</p><div class="card-actions"><a class="btn pink" href="#timing">Дивитися таймінг</a></div></div>
 
+<div class="quick-card lime" id="quickTry" hidden><div class="quick-top"><span class="quick-num">00 · ПРОБА СНАРЯДА</span><span class="quick-icon">⌁</span></div><h3>Коли моя проба</h3><p>Порядок проби снаряда по тренерах — зранку перед виступами та у великих перервах. Пошук за прізвищем тренера.</p><div class="card-actions"><a class="btn lime" href="#timing" data-tm-try="1">Дивитися пробу</a></div></div>
+
 <div class="quick-card"><div class="quick-top"><span class="quick-num">01 · РЕЄСТРАЦІЯ</span><span class="quick-icon">↗</span></div><h3>Подати заявку</h3><p>Онлайн-реєстрація та кабінет спортсмена.</p><a class="btn pink" href="https://polecompetition.com/" target="_blank" rel="noopener">Відкрити кабінет ↗</a></div>
 
 <div class="quick-card lime"><div class="quick-top"><span class="quick-num">02 · ВНЕСОК</span><span class="quick-icon">∑</span></div><h3>Калькулятор внеску</h3><p>Соло, кілька дуетів, група та знижка ВПО — з автоматичним підрахунком.</p><a class="btn lime" href="#fees">Розрахувати внесок ↓</a></div>
@@ -1514,7 +1516,7 @@ const TM_DAYS=[
   {label:'Субота',   date:'16.01', gid:'571432021'},
   {label:'Неділя',   date:'17.01', gid:'1840959215'}
 ];
-const TM_TRY_GID='';   // gid аркуша «Проба снаряда»; поки порожній — перемикач прихований
+const TM_TRY_GID='1480963096';   // gid аркуша «Проба снаряда»; порожній — перемикач прихований
 const tmCache={};
 const tmTryCache={};
 let tmDay=0;
@@ -1784,6 +1786,12 @@ function tmTryLoad(){
   if(tmDay<0){ tmDay=0; return; }
   tmRenderTabs();
   tmRenderMode();
+  const card=document.getElementById('quickTry');
+  if(card && TM_TRY_GID) card.hidden=false;
+  document.querySelectorAll('[data-tm-try]').forEach(a=>{
+    a.addEventListener('click',()=>{ if(!TM_TRY_GID) return; tmMode='try'; tmRenderMode(); tmLoad(); });
+  });
+  if(location.hash==='#proba' && TM_TRY_GID) tmMode='try';
   const s=document.getElementById('tmSearch');
   let t=null;
   s.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{
