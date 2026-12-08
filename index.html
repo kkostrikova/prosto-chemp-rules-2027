@@ -1910,10 +1910,13 @@ function rdRender(){
     n.textContent=r[2];
     const c=document.createElement('span'); c.className='tm-c'; c.textContent=r[4]||'';
     d.appendChild(t); d.appendChild(n);
-    if(r[6]==='є'){ const s=document.createElement('span'); s.className='rd-badge ok'; s.textContent='опис є'; n.appendChild(s); }
-    if(r[7]==='—'){ const s=document.createElement('span'); s.className='rd-badge bad'; s.textContent='немає елементів'; n.appendChild(s); }
-    if(r[8]==='—'){ const s=document.createElement('span'); s.className='rd-badge bad'; s.textContent='немає музики'; n.appendChild(s); }
-    if(r[7]!=='—'&&r[8]!=='—'){ const s=document.createElement('span'); s.className='rd-badge ok'; s.textContent='готово'; n.appendChild(s); }
+    // кожен пункт називаємо прямо, щоб не гадати, що саме подано
+    const mark=(txt,ok)=>{ const s=document.createElement('span'); s.className='rd-badge '+(ok?'ok':'bad'); s.textContent=txt; n.appendChild(s); };
+    if(r[7]==='є') mark('елементи є',true);
+    if(r[7]==='—') mark('немає елементів',false);
+    if(r[8]==='є') mark('музика є',true);
+    if(r[8]==='—') mark('немає музики',false);
+    if(r[6]==='є') mark('опис є',true);
     d.appendChild(c); box.appendChild(d);
   });
 }
