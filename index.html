@@ -99,6 +99,8 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 .tm-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .tm-tabs button{font:inherit;font-size:14px;font-weight:600;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer}
 .tm-tabs button[aria-pressed="true"]{background:var(--pink);border-color:var(--pink);color:#fff}
+.tm-mode{margin-top:-4px}
+.tm-mode button[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:#06080c}
 .tm-search{width:100%;max-width:340px;font:inherit;font-size:15px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-bottom:16px}
 .tm-search:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
 .tm-list{display:flex;flex-direction:column}
@@ -598,6 +600,7 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 <div class="tm-wrap reveal">
   <div class="tm-note"><span>&#9888;&#65039;</span><div><b>Таймінг попередній.</b> Можливі скасування заявок, обʼєднання категорій і зсуви часу. Остаточний порядок оголосимо окремо — перевіряйте сторінку напередодні.</div></div>
   <div class="tm-tabs" id="tmTabs" role="group" aria-label="День"></div>
+  <div class="tm-tabs tm-mode" id="tmMode" role="group" aria-label="Що показати" hidden></div>
   <input type="search" class="tm-search" id="tmSearch" placeholder="Пошук за прізвищем або тренером" autocomplete="off">
   <div class="tm-list" id="tmList"><p class="tm-empty">Завантажуємо таймінг…</p></div>
 </div>
@@ -1511,8 +1514,11 @@ const TM_DAYS=[
   {label:'Субота',   date:'16.01', gid:'571432021'},
   {label:'Неділя',   date:'17.01', gid:'1840959215'}
 ];
+const TM_TRY_GID='';   // gid аркуша «Проба снаряда»; поки порожній — перемикач прихований
 const tmCache={};
+const tmTryCache={};
 let tmDay=0;
+let tmMode='show';
 
 function tmParseCsv(text){
   const rows=[]; let row=[], val='', q=false;
@@ -1546,6 +1552,89 @@ function tmRenderTabs(){
     box.appendChild(b);
   });
 }
+// Перемикач «Виступи / Проба снаряда». Без gid аркуша проби його не видно.
+function tmRenderMode(){
+  const box=document.getElementById('tmMode');
+  if(!box) return;
+  if(!TM_TRY_GID){ box.hidden=true; return; }
+  box.hidden=false; box.textContent='';
+  [['show','Виступи'],['try','Проба снаряда']].forEach(pair=>{
+    const b=document.createElement('button');
+    b.type='button'; b.textContent=pair[1];
+    b.setAttribute('aria-pressed', String(pair[0]===tmMode));
+    b.addEventListener('click',()=>{ tmMode=pair[0]; tmRenderMode(); tmLoad(); });
+    box.appendChild(b);
+  });
+}
+// Аркуш проби — чотири дні поруч, по 5 колонок на день (час, тренер, учасн., хв, порожня).
+function tmTryGroups(rows,day){
+  const base=day*5, out=[]; let g=null;
+  rows.forEach(r=>{
+    const t=tmTime(r[base]), label=String(r[base+1]||'').trim(), n=String(r[base+2]||'').trim();
+    if(!label) return;
+    if(n){
+      if(!g){ g={label:'Проба снаряда', time:t, rows:[], notes:[]}; out.push(g); }
+      g.rows.push({t:t, who:label, count:n});
+      return;
+    }
+    if(/^(Ранок|Вечірня проба)/.test(label)||/перерва/i.test(label)){
+      g={label:label, time:t, rows:[], notes:[]}; out.push(g); return;
+    }
+    if(g) g.notes.push({t:t, label:label});
+  });
+  return out;
+}
+function tmRenderTry(rows){
+  const list=document.getElementById('tmList');
+  const q=(document.getElementById('tmSearch').value||'').trim().toLowerCase();
+  list.textContent='';
+  let any=false;
+  tmTryGroups(rows,tmDay).forEach(g=>{
+    let people=0;
+    g.rows.forEach(r=>{ people+=Number(r.count)||0; });
+    if(!g.rows.length && !g.notes.length){
+      if(q) return;
+      const d=document.createElement('div'); d.className='tm-event';
+      const t=document.createElement('span'); t.className='tm-t'; t.textContent=g.time||'';
+      const l=document.createElement('span'); l.textContent=g.label;
+      d.appendChild(t); d.appendChild(l); list.appendChild(d); any=true; return;
+    }
+    const inner=document.createElement('div'); inner.className='tm-body';
+    let shown=0;
+    g.rows.forEach(r=>{
+      const hit=q && r.who.toLowerCase().includes(q);
+      if(q && !hit) return;
+      const d=document.createElement('div'); d.className='tm-row'+(hit?' hit':'');
+      const a=document.createElement('span'); a.className='tm-t'; a.textContent=r.t;
+      const b=document.createElement('span'); b.className='tm-n'; b.textContent=r.who;
+      const c=document.createElement('span'); c.className='tm-c'; c.textContent=r.count+' учасн.';
+      d.appendChild(a); d.appendChild(b); d.appendChild(c);
+      inner.appendChild(d); shown++;
+    });
+    if(!q) g.notes.forEach(nt=>{
+      const d=document.createElement('div'); d.className='tm-event';
+      const t=document.createElement('span'); t.className='tm-t'; t.textContent=nt.t;
+      const l=document.createElement('span'); l.textContent=nt.label;
+      d.appendChild(t); d.appendChild(l); inner.appendChild(d); shown++;
+    });
+    if(!shown) return;
+    const det=document.createElement('details'); det.className='tm-grp lv1';
+    if(q) det.open=true;
+    const sum=document.createElement('summary');
+    const title=document.createElement('span'); title.textContent=g.label;
+    const when=document.createElement('span'); when.className='tm-when';
+    when.textContent=(g.time||'')+(people?'  ·  '+people+' учасн.':'');
+    sum.appendChild(title); sum.appendChild(when);
+    det.appendChild(sum); det.appendChild(inner);
+    tmSlide(det,sum,inner);
+    list.appendChild(det); any=true;
+  });
+  if(!any){
+    const p=document.createElement('p'); p.className='tm-empty';
+    p.textContent=q?'За цим запитом у пробі цього дня нікого немає.':'Проба снаряда для цього дня порожня.';
+    list.appendChild(p);
+  }
+}
 function tmTree(rows){
   const root=[]; let l1=null,l2=null,l3=null;
   const node=(label,time,lvl)=>({label,time,lvl,kids:[],rows:[]});
@@ -1558,6 +1647,13 @@ function tmTree(rows){
     }
     if(!label) return;
     const low=label.toLowerCase();
+    if(/перерв|кінець дня|хвилина мовчання|відкритт|початок виступ|нагородженн/.test(low)){
+      const ev={event:true,t,label};
+      if(/кінець дня/.test(low)){ root.push(ev); l1=null; l2=null; l3=null; return; }
+      const host=l3||l2||l1;
+      if(host) host.kids.push(ev); else root.push(ev);
+      return;
+    }
     if(/sport|genre|art|гамак/.test(low)&&!label.includes('·')){
       l1=node(label,t,1); root.push(l1); l2=null; l3=null;
     } else if(label.includes('·')){
@@ -1571,10 +1667,11 @@ function tmTree(rows){
   return root;
 }
 function tmCount(n){
+  if(n.event) return 0;
   return n.rows.length + n.kids.reduce((s,k)=>s+tmCount(k),0);
 }
 function tmSpan(n){
-  const all=[]; (function walk(x){ x.rows.forEach(r=>all.push(r.t)); x.kids.forEach(walk); })(n);
+  const all=[]; (function walk(x){ if(x.event) return; x.rows.forEach(r=>all.push(r.t)); x.kids.forEach(walk); })(n);
   if(!all.length) return n.time||'';
   return all[0]===all[all.length-1] ? all[0] : all[0]+'–'+all[all.length-1];
 }
@@ -1651,6 +1748,7 @@ function tmRender(rows){
 function tmLoad(){
   const day=TM_DAYS[tmDay], list=document.getElementById('tmList');
   if(!day||!day.gid) return;
+  if(tmMode==='try'){ tmTryLoad(); return; }
   if(tmCache[day.gid]){ tmRender(tmCache[day.gid]); return; }
   list.textContent=''; const p=document.createElement('p'); p.className='tm-empty';
   p.textContent='Завантажуємо таймінг…'; list.appendChild(p);
@@ -1663,15 +1761,35 @@ function tmLoad(){
       list.appendChild(e);
     });
 }
+function tmTryLoad(){
+  const list=document.getElementById('tmList');
+  if(!TM_TRY_GID){ tmMode='show'; tmRenderMode(); tmLoad(); return; }
+  if(tmTryCache.rows){ tmRenderTry(tmTryCache.rows); return; }
+  list.textContent=''; const p=document.createElement('p'); p.className='tm-empty';
+  p.textContent='Завантажуємо пробу снаряда…'; list.appendChild(p);
+  fetch(TM_BASE+TM_TRY_GID).then(r=>{ if(!r.ok) throw new Error(r.status); return r.text(); })
+    .then(txt=>{ tmTryCache.rows=tmParseCsv(txt).slice(3); tmRenderTry(tmTryCache.rows); })
+    .catch(()=>{
+      list.textContent='';
+      const e=document.createElement('p'); e.className='tm-empty';
+      e.textContent='Не вдалося завантажити пробу снаряда. Оновіть сторінку за хвилину.';
+      list.appendChild(e);
+    });
+}
+
 (function tmInit(){
   const box=document.getElementById('tmTabs');
   if(!box) return;
   tmDay=TM_DAYS.findIndex(d=>d.gid);
   if(tmDay<0){ tmDay=0; return; }
   tmRenderTabs();
+  tmRenderMode();
   const s=document.getElementById('tmSearch');
   let t=null;
-  s.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{const c=tmCache[TM_DAYS[tmDay].gid]; if(c) tmRender(c);},150);});
+  s.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{
+    if(tmMode==='try'){ if(tmTryCache.rows) tmRenderTry(tmTryCache.rows); return; }
+    const c=tmCache[TM_DAYS[tmDay].gid]; if(c) tmRender(c);
+  },150);});
   tmLoad();
 })();
 
