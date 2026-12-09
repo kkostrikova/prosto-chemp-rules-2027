@@ -140,6 +140,8 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 .rd-badge.bad{background:rgba(255,10,120,.16);color:var(--pink)}
 .rd-badge.ok{background:rgba(186,255,0,.14);color:var(--lime)}
 .rd-badge.opt{background:rgba(255,255,255,.06);color:var(--muted)}
+.rd-play{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;margin-left:6px;white-space:nowrap;background:rgba(255,10,120,.16);color:var(--pink);text-decoration:none}
+.rd-play:hover{background:var(--pink);color:#fff}
 .rd-legend{color:var(--muted);font-size:13px;margin:0 0 14px;display:flex;gap:14px;flex-wrap:wrap}
 .rd-legend b{color:var(--text);font-weight:600}
 .rd-day{font-weight:700;font-size:15px;color:var(--lime);padding:14px 2px 4px}
@@ -635,7 +637,7 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 <div class="tm-wrap reveal">
   <div class="tm-note"><span>&#9888;&#65039;</span><div><b>Музика — до 10.12.2026, обовʼязкові елементи — до 01.01.2027.</b> Останній день, коли ми ще приймаємо будь-що, — <b>01.01.2027</b>: після нього таймінг і звук уже зведені. Опис номера для ведучої — за бажанням.<br>Дані оновлюються вручну: якщо ви подали щойно, тут воно зʼявиться після наступного оновлення. Якщо подавали давно, а тут хрестик — напишіть організатору, швидше за все не збіглося написання прізвища.</div></div>
   <input type="search" class="tm-search" id="rdSearch" placeholder="Прізвище тренера" autocomplete="off">
-  <p class="rd-legend"><span><b>&#10003; музика</b> — трек подано</span><span><b>&#10007; музика</b> — не подано</span><span><b>&#10003; елементи</b> — обовʼязкові елементи подано (тільки SPORT)</span><span><b>опис</b> — для ведучої, за бажанням, сірим</span></p>
+  <p class="rd-legend"><span><b>&#10003; музика</b> — трек подано</span><span><b>&#10007; музика</b> — не подано</span><span><b>&#10003; елементи</b> — обовʼязкові елементи подано (тільки SPORT)</span><span><b>опис</b> — для ведучої, за бажанням, сірим</span><span><b>&#9834; прослухати</b> — відкриє ваш трек, щоб перевірити, чи це він</span></p>
   <div id="rdOut"><p class="tm-empty">Завантажуємо…</p></div>
 </div>
 </section>
@@ -1919,6 +1921,14 @@ function rdRender(){
     mark((r[8]==='є'?'\u2713':'\u2717')+' музика', r[8]==='є'?'ok':'bad');
     if(r[7]) mark((r[7]==='є'?'\u2713':'\u2717')+' елементи', r[7]==='є'?'ok':'bad');
     if(r[6]) mark((r[6]==='є'?'\u2713':'\u2717')+' опис', r[6]==='є'?'ok':'opt');
+    const url=(r[9]||'').trim();
+    if(/^https:\/\//.test(url)){
+      const a=document.createElement('a'); a.className='rd-play'; a.href=url;
+      a.target='_blank'; a.rel='noopener';
+      a.textContent='\u266A прослухати';
+      a.title='Відкриється програвач Google Диска. Перевірте, чи це саме ваш трек.';
+      n.appendChild(a);
+    }
     d.appendChild(c); box.appendChild(d);
   });
 }
