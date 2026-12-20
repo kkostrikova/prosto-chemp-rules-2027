@@ -165,7 +165,42 @@ function doGet(e) {
     }
   }
 
-  return json_({ok:true,service:'PROSTO CHEMP backend',version:'15'});
+  if (p.action === 'chatList') {
+    try {
+      return jsonp_(chatList_(p.rev), p.callback);
+    } catch (err) {
+      return jsonp_({ok:false,error:String(err)}, p.callback);
+    }
+  }
+
+  if (p.action === 'chatSend') {
+    try {
+      return jsonp_(chatSend_({
+        name:p.name, role:p.role, text:p.text,
+        replyTo:p.replyTo, orgKey:p.orgKey, cid:p.cid
+      }), p.callback);
+    } catch (err) {
+      return jsonp_({ok:false,error:String(err).replace(/^Error:\s*/,'')}, p.callback);
+    }
+  }
+
+  if (p.action === 'chatHide') {
+    try {
+      return jsonp_(chatHide_(p.id, p.orgKey), p.callback);
+    } catch (err) {
+      return jsonp_({ok:false,error:String(err).replace(/^Error:\s*/,'')}, p.callback);
+    }
+  }
+
+  if (p.action === 'chatCheckOrg') {
+    try {
+      return jsonp_({ok:true, valid:chatIsOrg_(p.orgKey)}, p.callback);
+    } catch (err) {
+      return jsonp_({ok:false,error:String(err)}, p.callback);
+    }
+  }
+
+  return json_({ok:true,service:'PROSTO CHEMP backend',version:'16'});
 }
 
 function doPost(e) {
@@ -890,4 +925,165 @@ function json_(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+
+/* ─────────────────────────── ЧАТ ───────────────────────────
+ * Відкритий чат змагань: пишуть тренери, батьки, спортсмени.
+ * Організатор входить за кодом, який лежить у Script Properties
+ * під ключем CHAT_ORG_KEY — у коді сайту його немає.
+ *
+ * Під час змагань сторінку тримають відкритою сотні людей, тому:
+ *  • клієнт надсилає номер ревізії; якщо нічого не змінилося,
+ *    відповідь коротка і таблиця взагалі не читається;
+ *  • готовий список останніх повідомлень лежить у CacheService;
+ *  • запис іде під LockService, щоб два повідомлення не лягли в один рядок.
+ */
+const CHAT_SHEET = 'Чат';
+const CHAT_KEEP = 100;          // скільки останніх повідомлень віддаємо
+const CHAT_MAX_LEN = 600;       // довше не приймаємо
+const CHAT_MIN_GAP_MS = 4000;   // не частіше одного повідомлення на 4 с
+const CHAT_ROLES = ['Тренер', 'Батьки', 'Спортсмен', 'Інше'];
+
+function chatSheet_() {
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  let sh = ss.getSheetByName(CHAT_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(CHAT_SHEET);
+    sh.appendRow(['ID', 'Дата/час', 'Ім’я', 'Роль', 'Текст', 'Відповідь на', 'Організатор', 'Приховано']);
+    sh.getRange(1, 1, 1, 8).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+// Рядок, що починається з = + - @, Google Таблиці вважають формулою.
+// Апостроф попереду лишає його звичайним текстом.
+function chatSafeCell_(v) {
+  const s = String(v == null ? '' : v);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+
+function chatOrgKey_() {
+  return String(PropertiesService.getScriptProperties().getProperty('CHAT_ORG_KEY') || '');
+}
+
+function chatIsOrg_(key) {
+  const real = chatOrgKey_();
+  return !!real && String(key || '') === real;
+}
+
+function chatRev_() {
+  return Number(PropertiesService.getScriptProperties().getProperty('CHAT_REV') || 0);
+}
+
+function chatBumpRev_() {
+  const rev = chatRev_() + 1;
+  PropertiesService.getScriptProperties().setProperty('CHAT_REV', String(rev));
+  CacheService.getScriptCache().remove('CHAT_PAYLOAD');
+  return rev;
+}
+
+// Останні CHAT_KEEP видимих повідомлень. Результат кешуємо — під час змагань
+// цей список читають частіше, ніж він міняється.
+function chatPayload_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('CHAT_PAYLOAD');
+  if (hit) {
+    try { return JSON.parse(hit); } catch (err) { /* кеш зіпсувався — читаємо таблицю */ }
+  }
+  const sh = chatSheet_();
+  const last = sh.getLastRow();
+  const rows = last > 1 ? sh.getRange(2, 1, last - 1, 8).getValues() : [];
+  const list = [];
+  for (let i = rows.length - 1; i >= 0 && list.length < CHAT_KEEP; i--) {
+    const r = rows[i];
+    if (String(r[7]) === 'так') continue;
+    list.unshift({
+      id: String(r[0]),
+      at: r[1] instanceof Date ? r[1].getTime() : Date.parse(String(r[1])) || 0,
+      name: String(r[2] || ''),
+      role: String(r[3] || ''),
+      text: String(r[4] || ''),
+      replyTo: String(r[5] || ''),
+      org: String(r[6]) === 'так'
+    });
+  }
+  const payload = { rev: chatRev_(), messages: list };
+  cache.put('CHAT_PAYLOAD', JSON.stringify(payload), 300);
+  return payload;
+}
+
+function chatList_(clientRev) {
+  const rev = chatRev_();
+  if (String(clientRev || '') !== '' && Number(clientRev) === rev) {
+    return { ok: true, same: true, rev: rev };
+  }
+  const payload = chatPayload_();
+  return { ok: true, same: false, rev: payload.rev, messages: payload.messages };
+}
+
+function chatSend_(p) {
+  const text = String(p.text || '').trim();
+  const name = String(p.name || '').trim().slice(0, 40);
+  const role = CHAT_ROLES.indexOf(String(p.role || '')) >= 0 ? String(p.role) : 'Інше';
+  const org = chatIsOrg_(p.orgKey);
+
+  if (!name) throw new Error('Вкажіть ім’я.');
+  if (!text) throw new Error('Порожнє повідомлення.');
+  if (text.length > CHAT_MAX_LEN) throw new Error('Максимум ' + CHAT_MAX_LEN + ' символів.');
+  if (String(p.orgKey || '') && !org) throw new Error('Код організатора не підходить.');
+
+  // Антиспам: рахуємо по пристрою, а не по імені — ім’я легко змінити.
+  const cache = CacheService.getScriptCache();
+  const who = 'CHAT_LAST_' + String(p.cid || name).replace(/[^0-9A-Za-z_-]/g, '').slice(0, 40);
+  const prev = Number(cache.get(who) || 0);
+  const now = Date.now();
+  if (prev && now - prev < CHAT_MIN_GAP_MS) {
+    throw new Error('Зачекайте кілька секунд перед наступним повідомленням.');
+  }
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) throw new Error('Сервер зайнятий, спробуйте ще раз.');
+  try {
+    const sh = chatSheet_();
+    sh.appendRow([
+      String(now),
+      new Date(),
+      chatSafeCell_(name),
+      role,
+      chatSafeCell_(text),
+      String(p.replyTo || ''),
+      org ? 'так' : '',
+      ''
+    ]);
+    chatBumpRev_();
+  } finally {
+    lock.releaseLock();
+  }
+  cache.put(who, String(now), 60);
+  const payload = chatPayload_();
+  return { ok: true, rev: payload.rev, messages: payload.messages };
+}
+
+function chatHide_(id, orgKey) {
+  if (!chatIsOrg_(orgKey)) throw new Error('Потрібен код організатора.');
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) throw new Error('Сервер зайнятий, спробуйте ще раз.');
+  try {
+    const sh = chatSheet_();
+    const last = sh.getLastRow();
+    const ids = last > 1 ? sh.getRange(2, 1, last - 1, 1).getValues() : [];
+    for (let i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]) === String(id)) {
+        sh.getRange(i + 2, 8).setValue('так');
+        chatBumpRev_();
+        break;
+      }
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  const payload = chatPayload_();
+  return { ok: true, rev: payload.rev, messages: payload.messages };
 }
