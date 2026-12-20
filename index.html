@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050505">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="icon" href="assets/icons/icon-192.png" sizes="192x192" type="image/png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rules Hub">
 <title>PROSTO CHEMP — Rules Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -126,6 +133,42 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 @media(max-width:560px){.tm-row{flex-wrap:wrap;gap:4px 12px}.tm-row .tm-c{text-align:left;width:100%}}
 .tm-row.hit{background:rgba(186,255,0,.08);border-radius:8px}
 .tm-empty{color:var(--muted);padding:14px 0}
+/* ── Чат ── */
+.ch-wrap{border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(145deg,#11141a,#090a0d);padding:20px}
+.ch-id{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.ch-id label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.ch-id input,.ch-id select{font:inherit;font-size:15px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ch-id input{min-width:180px}
+.ch-you{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;color:var(--muted);font-size:13px}
+.ch-you b{color:var(--text)}
+.ch-link{font:inherit;font-size:13px;color:var(--pink);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.ch-list{display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow-y:auto;padding:4px 2px;margin-bottom:14px;overscroll-behavior:contain}
+.ch-msg{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel2)}
+.ch-msg.org{border-color:rgba(255,10,120,.55);background:rgba(255,10,120,.08)}
+.ch-head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:4px}
+.ch-name{font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.ch-role{font-size:11px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.06);border-radius:999px;padding:2px 8px}
+.ch-msg.org .ch-role{background:var(--pink);color:#fff}
+.ch-time{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ch-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.ch-quote{border-left:3px solid var(--line);padding:2px 0 2px 9px;margin-bottom:6px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.ch-acts{display:flex;gap:12px;margin-top:6px}
+.ch-send{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.ch-send textarea{flex:1;min-width:220px;min-height:52px;max-height:160px;font:inherit;font-size:15px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;resize:vertical}
+.ch-replybar{display:none;align-items:center;gap:10px;margin-bottom:8px;font-size:13px;color:var(--muted)}
+.ch-replybar.on{display:flex}
+.ch-note{color:var(--muted);font-size:13px;margin-top:12px}
+.ch-left{font-size:12px;color:var(--muted);align-self:center}
+.ch-err{color:var(--danger);font-size:14px;margin-top:10px;min-height:1px}
+.ch-fab{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:60;display:none;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;border:0;background:var(--pink);color:#fff;font-size:24px;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+[hidden]{display:none !important}
+.pwa-card{display:none;border:1px solid rgba(186,255,0,.35);background:rgba(186,255,0,.07);border-radius:16px;padding:14px 16px;margin:0 0 18px;gap:12px;align-items:center;flex-wrap:wrap}
+.pwa-card.on{display:flex}
+.pwa-card p{margin:0;flex:1;min-width:200px;font-size:14px}
+.pwa-card b{color:var(--lime)}
+.ch-fab b{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:999px;background:var(--lime);color:#06080c;font-size:12px;font-weight:800;line-height:22px;padding:0 5px}
+@media(max-width:860px){.ch-fab{display:flex}}
+@media(prefers-reduced-motion:no-preference){.ch-fab{transition:transform .15s ease}.ch-fab:active{transform:scale(.92)}}
 .rd-sum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .rd-stat{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .rd-stat b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -561,7 +604,7 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 </head>
 <body>
 <div class="grain"></div>
-<header><div class="nav"><a class="brand" href="#top"><span class="brand-mark">P4</span><span>PROSTO <b>CHEMP</b> / RULES HUB</span></a><button class="mobile-menu" aria-label="Меню">☰</button><nav class="navlinks"><a href="#start">Старт</a><a href="https://polecompetition.com/" target="_blank" rel="noopener">Подати заявку</a><a href="#timing">Таймінг</a><a href="#ready">Готовність</a><a href="#art-description">ART</a><a href="#compulsory">SPORT</a><a href="#agreements">Угоди</a><a href="#oscar">OSCAR</a><a href="#full-rules">Правила</a></nav></div></header>
+<header><div class="nav"><a class="brand" href="#top"><span class="brand-mark">P4</span><span>PROSTO <b>CHEMP</b> / RULES HUB</span></a><button class="mobile-menu" aria-label="Меню">☰</button><nav class="navlinks"><a href="#start">Старт</a><a href="https://polecompetition.com/" target="_blank" rel="noopener">Подати заявку</a><a href="#timing">Таймінг</a><a href="#ready">Готовність</a><a href="#chat">Чат</a><a href="#art-description">ART</a><a href="#compulsory">SPORT</a><a href="#agreements">Угоди</a><a href="#oscar">OSCAR</a><a href="#full-rules">Правила</a></nav></div></header>
 <main id="top">
 <section class="hero">
 <div><div class="eyebrow">Єдиний центр правил · сезон 2027</div><h1>RULES <span class="brush">HUB</span></h1><p>Дедлайни, оплата, музика, форми, категорії, чекліст спортсмена та підписання угод — в одному місці. Повний офіційний документ можна завантажити окремо.</p><div class="hero-actions"><a class="btn pink" href="#start">Почати →</a><a class="btn lime" href="rules-official-2026.pdf" download>Завантажити правила PDF ↓</a></div><div class="source-note">Ключові умови платформи сформовано з документа «Правила та положення 2027». Повний офіційний документ доступний для завантаження.</div></div>
@@ -575,6 +618,11 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 <div class="deadline"><div class="mini">Заявка + внесок</div><strong>01.12.2026</strong><div class="count" data-date="2026-12-01T23:59:59">рахуємо…</div></div>
 <div class="deadline"><div class="mini">Музичний супровід</div><strong>10.12.2026</strong><div class="count" data-date="2026-12-10T23:59:59">рахуємо…</div></div>
 <div class="deadline"><div class="mini">ART-опис + SPORT</div><strong>01.01.2027</strong><div class="count" data-date="2027-01-01T23:59:59">рахуємо…</div></div>
+</div>
+<div class="pwa-card" id="pwaCard">
+  <p id="pwaText"><b>Встановіть Rules Hub на телефон</b> — відкриватиметься з іконки, як застосунок, і працюватиме навіть при поганому інтернеті.</p>
+  <button class="btn lime" id="pwaBtn" type="button">На екран телефона</button>
+  <button class="ch-link" id="pwaClose" type="button">не зараз</button>
 </div>
 <div class="quick-grid reveal">
 <div class="quick-card lime"><div class="quick-top"><span class="quick-num">00 · ТАЙМІНГ</span><span class="quick-icon">◷</span></div><h3>Коли мій виступ</h3><p>Порядок виступів на всі чотири дні. Пошук за прізвищем — своїм або тренера. Таймінг попередній.</p><div class="card-actions"><a class="btn pink" href="#timing">Дивитися таймінг</a></div></div>
@@ -639,6 +687,37 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
   <input type="search" class="tm-search" id="rdSearch" placeholder="Прізвище тренера" autocomplete="off">
   <p class="rd-legend"><span><b>&#10003; музика</b> — трек подано</span><span><b>&#10007; музика</b> — не подано</span><span><b>&#10003; елементи</b> — обовʼязкові елементи подано (тільки SPORT)</span><span><b>опис</b> — для ведучої, за бажанням, сірим</span><span><b>&#9834; прослухати</b> — відкриє ваш трек, щоб перевірити, чи це він</span></p>
   <div id="rdOut"><p class="tm-empty">Завантажуємо…</p></div>
+</div>
+</section>
+
+<section class="section" id="chat">
+<div class="section-title">
+  <div><div class="eyebrow">Chat</div><h2>Чат <em>змагань</em></h2></div>
+  <div class="section-sub">Питання до організаторів і спілкування між собою. Відповіді від Катерини та Наталі позначені як «Організатор».</div>
+</div>
+<div class="ch-wrap reveal">
+  <div class="ch-id" id="chIdForm">
+    <div><label for="chName">Ваше ім’я</label><input id="chName" type="text" maxlength="40" placeholder="Наприклад, Марія К." autocomplete="name"></div>
+    <div><label for="chRole">Хто ви</label><select id="chRole"><option>Тренер</option><option>Батьки</option><option>Спортсмен</option><option>Інше</option></select></div>
+    <button class="btn pink" id="chSaveId" type="button">Увійти в чат</button>
+  </div>
+  <div class="ch-you" id="chYou" hidden>
+    <span>Ви пишете як <b id="chYouName"></b> · <span id="chYouRole"></span></span>
+    <button class="ch-link" id="chChangeId" type="button">змінити</button>
+    <button class="ch-link" id="chOrgBtn" type="button">Я організатор</button>
+  </div>
+  <div class="ch-list" id="chList"><p class="tm-empty">Завантажуємо чат…</p></div>
+  <div class="ch-replybar" id="chReplyBar">
+    <span>Відповідь: <b id="chReplyTo"></b></span>
+    <button class="ch-link" id="chReplyCancel" type="button">скасувати</button>
+  </div>
+  <div class="ch-send">
+    <textarea id="chText" maxlength="600" placeholder="Напишіть повідомлення…" aria-label="Текст повідомлення"></textarea>
+    <span class="ch-left" id="chLeft">600</span>
+    <button class="btn pink" id="chSend" type="button">Надіслати</button>
+  </div>
+  <p class="ch-err" id="chErr" role="status"></p>
+  <p class="ch-note">Повідомлення бачать усі. Не публікуйте телефони та особисті дані дітей.</p>
 </div>
 </section>
 
@@ -922,6 +1001,7 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 </main>
 <div class="quick-dock"><a class="hot" href="https://polecompetition.com/" target="_blank" rel="noopener">Заявка</a><a href="#payment-details">Оплата</a><a href="#art-description">ART</a><a href="#compulsory">SPORT</a><a href="#agreements">Угоди</a><a class="go" href="#full-rules">Правила</a></div>
 <div class="img-modal" id="imgModal"><button class="img-close" id="imgClose" aria-label="Закрити">×</button><img id="imgModalPic" alt="Збільшене зображення"></div>
+<button class="ch-fab" id="chFab" type="button" aria-label="Відкрити чат">✉<b id="chFabCount" hidden>0</b></button>
 <div class="toast" id="toast"></div>
 <script src="elements-data.js"></script>
 <script>
@@ -1938,6 +2018,283 @@ function rdRender(){
   let t=null;
   f.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{ if(rdRows) rdRender(); },150);});
   rdLoad();
+})();
+
+/* ── Чат змагань ───────────────────────────────────────────────
+ * Текст повідомлень виводимо лише через textContent: усе, що написали
+ * люди, ніколи не потрапляє в innerHTML.
+ * Опитування: 6 с, поки чат на екрані; 30 с, коли ні; нічого, поки
+ * вкладка прихована — щоб не вантажити Apps Script під час змагань.
+ */
+const CH_POLL_NEAR = 6000, CH_POLL_FAR = 30000, CH_MAX = 600;
+let chRev = 0, chMsgs = [], chTimer = null, chVisible = false;
+let chReply = null, chBusy = false, chSeen = 0;
+
+function chStore(k, v){ try{ v===null?localStorage.removeItem(k):localStorage.setItem(k,v) }catch(e){} }
+function chRead(k){ try{ return localStorage.getItem(k)||'' }catch(e){ return '' } }
+function chCid(){
+  let c = chRead('pcChatCid');
+  if(!c){ c = 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); chStore('pcChatCid',c); }
+  return c;
+}
+function chMe(){ return {name:chRead('pcChatName'), role:chRead('pcChatRole')}; }
+function chOrgKey(){ return chRead('pcChatOrg'); }
+
+function chErr(msg){
+  const el=document.getElementById('chErr');
+  if(el) el.textContent=msg||'';
+}
+function chTime(ms){
+  if(!ms) return '';
+  const d=new Date(ms), n=new Date();
+  const hhmm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  const sameDay=d.toDateString()===n.toDateString();
+  return sameDay?hhmm:String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+' '+hhmm;
+}
+function chShort(t){ t=String(t||''); return t.length>70?t.slice(0,70)+'…':t; }
+
+function chRenderIdentity(){
+  const me=chMe(), form=document.getElementById('chIdForm'), you=document.getElementById('chYou');
+  if(!form||!you) return;
+  if(me.name){
+    form.hidden=true; you.hidden=false;
+    document.getElementById('chYouName').textContent=me.name;
+    document.getElementById('chYouRole').textContent=chOrgKey()?'Організатор':(me.role||'Інше');
+    const ob=document.getElementById('chOrgBtn');
+    if(ob) ob.textContent=chOrgKey()?'вийти з режиму організатора':'Я організатор';
+  } else {
+    form.hidden=false; you.hidden=true;
+  }
+}
+
+function chRender(){
+  const box=document.getElementById('chList');
+  if(!box) return;
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  box.textContent='';
+  if(!chMsgs.length){
+    const p=document.createElement('p'); p.className='tm-empty';
+    p.textContent='Повідомлень ще немає. Напишіть перше.';
+    box.appendChild(p); return;
+  }
+  const byId={};
+  chMsgs.forEach(m=>{byId[m.id]=m});
+  chMsgs.forEach(m=>{
+    const d=document.createElement('div'); d.className='ch-msg'+(m.org?' org':'');
+    const h=document.createElement('div'); h.className='ch-head';
+    const n=document.createElement('span'); n.className='ch-name'; n.textContent=m.name;
+    const r=document.createElement('span'); r.className='ch-role'; r.textContent=m.org?'Організатор':(m.role||'Інше');
+    const t=document.createElement('span'); t.className='ch-time'; t.textContent=chTime(m.at);
+    h.appendChild(n); h.appendChild(r); h.appendChild(t); d.appendChild(h);
+    const src=m.replyTo&&byId[m.replyTo];
+    if(src){
+      const q=document.createElement('div'); q.className='ch-quote';
+      q.textContent=src.name+': '+chShort(src.text);
+      d.appendChild(q);
+    }
+    const p=document.createElement('div'); p.className='ch-text'; p.textContent=m.text;
+    d.appendChild(p);
+    const acts=document.createElement('div'); acts.className='ch-acts';
+    const rep=document.createElement('button'); rep.type='button'; rep.className='ch-link'; rep.textContent='Відповісти';
+    rep.addEventListener('click',()=>chStartReply(m));
+    acts.appendChild(rep);
+    if(chOrgKey()){
+      const hide=document.createElement('button'); hide.type='button'; hide.className='ch-link'; hide.textContent='Приховати';
+      hide.addEventListener('click',()=>chHide(m.id));
+      acts.appendChild(hide);
+    }
+    d.appendChild(acts);
+    box.appendChild(d);
+  });
+  if(atBottom) box.scrollTop=box.scrollHeight;
+}
+
+function chStartReply(m){
+  chReply=m;
+  const bar=document.getElementById('chReplyBar');
+  document.getElementById('chReplyTo').textContent=m.name;
+  bar.classList.add('on');
+  const ta=document.getElementById('chText');
+  if(!ta.value.trim()) ta.value='@'+m.name+' ';
+  ta.focus();
+  chCount();
+}
+function chCancelReply(){
+  chReply=null;
+  document.getElementById('chReplyBar').classList.remove('on');
+}
+function chCount(){
+  const ta=document.getElementById('chText'), left=document.getElementById('chLeft');
+  if(ta&&left) left.textContent=String(CH_MAX-ta.value.length);
+}
+
+function chUnread(){
+  const fab=document.getElementById('chFabCount');
+  if(!fab) return;
+  const n=chMsgs.filter(m=>m.at>chSeen).length;
+  const btn=document.getElementById('chFab');
+  if(chVisible||!n){
+    fab.hidden=true;
+    if(btn) btn.style.display=chVisible?'none':'';
+    chSeen=chMsgs.length?chMsgs[chMsgs.length-1].at:chSeen;
+  } else {
+    fab.hidden=false; fab.textContent=n>99?'99+':String(n);
+    if(btn) btn.style.display='';
+  }
+}
+
+function chApply(res){
+  if(!res||!res.ok) return;
+  if(res.same) return;
+  chRev=res.rev||chRev;
+  chMsgs=Array.isArray(res.messages)?res.messages:chMsgs;
+  chRender(); chUnread();
+}
+
+async function chPoll(){
+  try{
+    const res=await jsonpCall({action:'chatList',rev:String(chRev)},12000);
+    chApply(res);
+  }catch(e){ /* мережа моргнула — спробуємо наступного разу */ }
+  chSchedule();
+}
+function chSchedule(){
+  clearTimeout(chTimer);
+  if(document.hidden) return;
+  chTimer=setTimeout(chPoll, chVisible?CH_POLL_NEAR:CH_POLL_FAR);
+}
+
+async function chSend(){
+  if(chBusy) return;
+  const me=chMe();
+  if(!me.name){ chErr('Спочатку вкажіть ім’я.'); document.getElementById('chName').focus(); return; }
+  const ta=document.getElementById('chText');
+  const text=ta.value.trim();
+  if(!text){ chErr('Напишіть щось.'); return; }
+  if(text.length>CH_MAX){ chErr('Максимум '+CH_MAX+' символів.'); return; }
+  chBusy=true; chErr('');
+  const btn=document.getElementById('chSend');
+  btn.disabled=true; btn.textContent='Надсилаємо…';
+  try{
+    const res=await jsonpCall({
+      action:'chatSend', name:me.name, role:me.role||'Інше', text:text,
+      replyTo:chReply?chReply.id:'', orgKey:chOrgKey(), cid:chCid()
+    },15000);
+    if(res&&res.ok){ ta.value=''; chCancelReply(); chCount(); chApply(res); }
+    else chErr((res&&res.error)||'Не вдалося надіслати.');
+  }catch(e){ chErr('Не вдалося надіслати. Перевірте інтернет.'); }
+  btn.disabled=false; btn.textContent='Надіслати';
+  chBusy=false;
+}
+
+async function chHide(id){
+  if(!confirm('Приховати це повідомлення для всіх?')) return;
+  try{
+    const res=await jsonpCall({action:'chatHide',id:String(id),orgKey:chOrgKey()},15000);
+    if(res&&res.ok) chApply(res); else chErr((res&&res.error)||'Не вдалося приховати.');
+  }catch(e){ chErr('Не вдалося приховати.'); }
+}
+
+async function chOrgToggle(){
+  if(chOrgKey()){ chStore('pcChatOrg',null); chRenderIdentity(); chRender(); return; }
+  const key=prompt('Код організатора:');
+  if(!key) return;
+  try{
+    const res=await jsonpCall({action:'chatCheckOrg',orgKey:key},15000);
+    if(res&&res.ok&&res.valid){ chStore('pcChatOrg',key); chErr(''); chRenderIdentity(); chRender(); }
+    else chErr('Код не підходить.');
+  }catch(e){ chErr('Не вдалося перевірити код.'); }
+}
+
+
+/* ── Встановлення на екран телефона ──
+ * Chrome дає beforeinstallprompt — показуємо справжню кнопку.
+ * Safari на iPhone такої події не має, тому там коротка підказка.
+ */
+(function pwaInit(){
+  const card=document.getElementById('pwaCard');
+  if(!card) return;
+  const btn=document.getElementById('pwaBtn'), txt=document.getElementById('pwaText');
+  const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  let dismissed=false;
+  try{ dismissed=localStorage.getItem('pcPwaHide')==='1' }catch(e){}
+  if(standalone||dismissed) return;
+
+  const ua=navigator.userAgent||'';
+  const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  let deferred=null;
+
+  document.getElementById('pwaClose').addEventListener('click',()=>{
+    card.classList.remove('on');
+    try{ localStorage.setItem('pcPwaHide','1') }catch(e){}
+  });
+
+  window.addEventListener('beforeinstallprompt',e=>{
+    e.preventDefault(); deferred=e; card.classList.add('on');
+  });
+
+  if(isIOS){
+    btn.textContent='Як це зробити';
+    card.classList.add('on');
+    btn.addEventListener('click',()=>{
+      txt.innerHTML='';
+      const b=document.createElement('b'); b.textContent='На iPhone: ';
+      txt.appendChild(b);
+      txt.appendChild(document.createTextNode('натисніть «Поділитися» внизу екрана, прокрутіть список і виберіть «На екран «Додому»».'));
+      btn.hidden=true;
+    });
+    return;
+  }
+
+  btn.addEventListener('click',async()=>{
+    if(!deferred) return;
+    deferred.prompt();
+    try{ await deferred.userChoice }catch(e){}
+    deferred=null; card.classList.remove('on');
+  });
+  window.addEventListener('appinstalled',()=>{ card.classList.remove('on'); });
+})();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+
+(function chInit(){
+  const sec=document.getElementById('chat');
+  if(!sec) return;
+  chRenderIdentity();
+  chCount();
+  document.getElementById('chSaveId').addEventListener('click',()=>{
+    const n=document.getElementById('chName').value.trim().slice(0,40);
+    if(!n){ chErr('Вкажіть ім’я.'); return; }
+    chStore('pcChatName',n);
+    chStore('pcChatRole',document.getElementById('chRole').value);
+    chErr(''); chRenderIdentity();
+  });
+  document.getElementById('chChangeId').addEventListener('click',()=>{
+    const me=chMe();
+    document.getElementById('chName').value=me.name;
+    if(me.role) document.getElementById('chRole').value=me.role;
+    chStore('pcChatName',null); chRenderIdentity();
+  });
+  document.getElementById('chOrgBtn').addEventListener('click',chOrgToggle);
+  document.getElementById('chReplyCancel').addEventListener('click',chCancelReply);
+  document.getElementById('chSend').addEventListener('click',chSend);
+  const ta=document.getElementById('chText');
+  ta.addEventListener('input',chCount);
+  ta.addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)) chSend(); });
+  const fab=document.getElementById('chFab');
+  if(fab) fab.addEventListener('click',()=>{ sec.scrollIntoView({behavior:'smooth',block:'start'}); });
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(es=>{
+      chVisible=es.some(x=>x.isIntersecting);
+      chUnread(); chSchedule();
+    },{threshold:0.05}).observe(sec);
+  }
+  document.addEventListener('visibilitychange',()=>{ document.hidden?clearTimeout(chTimer):chPoll(); });
+  chPoll();
 })();
 
 (function tmInit(){
