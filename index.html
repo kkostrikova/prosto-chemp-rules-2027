@@ -2027,7 +2027,7 @@ function rdRender(){
  * вкладка прихована — щоб не вантажити Apps Script під час змагань.
  */
 const CH_POLL_NEAR = 6000, CH_POLL_FAR = 30000, CH_MAX = 600;
-let chRev = 0, chMsgs = [], chTimer = null, chVisible = false;
+let chRev = -1, chMsgs = [], chTimer = null, chVisible = false;
 let chReply = null, chBusy = false, chSeen = 0;
 
 function chStore(k, v){ try{ v===null?localStorage.removeItem(k):localStorage.setItem(k,v) }catch(e){} }
@@ -2146,14 +2146,14 @@ function chUnread(){
 function chApply(res){
   if(!res||!res.ok) return;
   if(res.same) return;
-  chRev=res.rev||chRev;
+  chRev=(res.rev==null?chRev:res.rev);
   chMsgs=Array.isArray(res.messages)?res.messages:chMsgs;
   chRender(); chUnread();
 }
 
 async function chPoll(){
   try{
-    const res=await jsonpCall({action:'chatList',rev:String(chRev)},12000);
+    const res=await jsonpCall({action:'chatList',rev:chRev<0?'':String(chRev)},12000);
     chApply(res);
   }catch(e){ /* мережа моргнула — спробуємо наступного разу */ }
   chSchedule();
