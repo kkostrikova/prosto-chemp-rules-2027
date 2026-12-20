@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Permanent+Marker&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#050505;--panel:#0c0d0f;--panel2:#121418;--text:#f4f4f4;--muted:#a5a7ac;--pink:#ff0a78;--lime:#baff00;--line:#252830;--danger:#ff365d;--radius:22px;}
-*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:radial-gradient(circle at 70% 0%,#260014 0,transparent 28%),radial-gradient(circle at 0 30%,#142000 0,transparent 24%),var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;overflow-x:hidden}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:radial-gradient(circle at 70% 0%,#260014 0,transparent 28%),radial-gradient(circle at 0 30%,#142000 0,transparent 24%),var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;overflow-x:clip}
 a{color:inherit} button,input,select{font:inherit}
 .grain{position:fixed;inset:0;pointer-events:none;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
 header{position:sticky;top:0;z-index:30;padding-top:env(safe-area-inset-top,0px);background:rgba(5,5,5,.84);backdrop-filter:blur(14px);border-bottom:1px solid #1b1d22}

@@ -3,7 +3,7 @@
  * важливіше за миттєвість. Кеш лишається запасним варіантом без мережі.
  * Запити до Apps Script не кешуємо взагалі: там чат і голосування.
  */
-const CACHE = 'rules-hub-v1';
+const CACHE = 'rules-hub-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
   './assets/icons/icon-192.png', './assets/icons/icon-512.png'];
 
@@ -27,7 +27,7 @@ self.addEventListener('fetch', e => {
   if (url.origin !== self.location.origin) return;
 
   e.respondWith(
-    fetch(req)
+    fetch(req, {cache: 'no-cache'})
       .then(res => {
         if (res && res.ok) {
           const copy = res.clone();
