@@ -965,12 +965,12 @@ function chatSafeCell_(v) {
 }
 
 function chatOrgKey_() {
-  return String(PropertiesService.getScriptProperties().getProperty('CHAT_ORG_KEY') || '');
+  return String(PropertiesService.getScriptProperties().getProperty('CHAT_ORG_KEY') || '').trim();
 }
 
 function chatIsOrg_(key) {
   const real = chatOrgKey_();
-  return !!real && String(key || '') === real;
+  return !!real && String(key || '').trim() === real;
 }
 
 function chatRev_() {

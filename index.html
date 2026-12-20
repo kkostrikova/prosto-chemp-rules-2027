@@ -2197,7 +2197,8 @@ async function chHide(id){
 
 async function chOrgToggle(){
   if(chOrgKey()){ chStore('pcChatOrg',null); chRenderIdentity(); chRender(); return; }
-  const key=prompt('Код організатора:');
+  const raw=prompt('Код організатора:');
+  const key=(raw||'').trim();
   if(!key) return;
   try{
     const res=await jsonpCall({action:'chatCheckOrg',orgKey:key},15000);
