@@ -2203,6 +2203,7 @@ async function chOrgToggle(){
   try{
     const res=await jsonpCall({action:'chatCheckOrg',orgKey:key},15000);
     if(res&&res.ok&&res.valid){ chStore('pcChatOrg',key); chErr(''); chRenderIdentity(); chRender(); }
+    else if(res&&res.ok&&res.configured===false) chErr('На сервері ще не задано код організатора. Додайте властивість CHATORG у Apps Script.');
     else chErr('Код не підходить.');
   }catch(e){ chErr('Не вдалося перевірити код.'); }
 }

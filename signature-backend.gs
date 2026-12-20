@@ -194,7 +194,8 @@ function doGet(e) {
 
   if (p.action === 'chatCheckOrg') {
     try {
-      return jsonp_({ok:true, valid:chatIsOrg_(p.orgKey)}, p.callback);
+      // configured показує, чи заданий код на сервері; сам код ніколи не віддаємо.
+      return jsonp_({ok:true, valid:chatIsOrg_(p.orgKey), configured:!!chatOrgKey_()}, p.callback);
     } catch (err) {
       return jsonp_({ok:false,error:String(err)}, p.callback);
     }
@@ -964,8 +965,11 @@ function chatSafeCell_(v) {
   return /^[=+\-@]/.test(s) ? "'" + s : s;
 }
 
+// Код організатора: беремо CHATORG (без підкреслень, його легше набрати),
+// а якщо його немає, то CHAT_ORG_KEY.
 function chatOrgKey_() {
-  return String(PropertiesService.getScriptProperties().getProperty('CHAT_ORG_KEY') || '').trim();
+  const props = PropertiesService.getScriptProperties();
+  return String(props.getProperty('CHATORG') || props.getProperty('CHAT_ORG_KEY') || '').trim();
 }
 
 function chatIsOrg_(key) {
