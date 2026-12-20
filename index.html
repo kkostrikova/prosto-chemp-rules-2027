@@ -2157,6 +2157,9 @@ function chUnread(){
   if(!chRead('pcChatSeen') && latest){ chSeen=latest; chStore('pcChatSeen',String(latest)); }
   else if(!chSeen){ chSeen=Number(chRead('pcChatSeen'))||0; }
   const n=chMsgs.filter(m=>m.at>chSeen).length;
+  // у вкладці браузера кількість нових видно й у назві: (3) PROSTO CHEMP
+  const baseTitle=document.title.replace(/^\(\d+\+?\)\s*/,'');
+  document.title=(n&&!chVisible)?'('+(n>99?'99+':n)+') '+baseTitle:baseTitle;
   if(btn) btn.style.display=chVisible?'none':'';
   if(chVisible||!n){
     fab.hidden=true; if(nav) nav.hidden=true;
