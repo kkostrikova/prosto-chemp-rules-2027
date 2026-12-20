@@ -179,7 +179,8 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 .pwa-card p{margin:0;flex:1;min-width:200px;font-size:14px}
 .pwa-card b{color:var(--lime)}
 .ch-fab b{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:999px;background:var(--lime);color:#06080c;font-size:12px;font-weight:800;line-height:22px;padding:0 5px}
-.ch-fab{display:none}
+.ch-fab{display:flex;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.ch-fab.drag{cursor:grabbing;transform:scale(1.08)}
 @media(prefers-reduced-motion:no-preference){.ch-fab{transition:transform .15s ease}.ch-fab:active{transform:scale(.92)}}
 .rd-sum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .rd-stat{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
@@ -2156,15 +2157,14 @@ function chUnread(){
   if(!chRead('pcChatSeen') && latest){ chSeen=latest; chStore('pcChatSeen',String(latest)); }
   else if(!chSeen){ chSeen=Number(chRead('pcChatSeen'))||0; }
   const n=chMsgs.filter(m=>m.at>chSeen).length;
+  if(btn) btn.style.display=chVisible?'none':'';
   if(chVisible||!n){
     fab.hidden=true; if(nav) nav.hidden=true;
-    if(btn) btn.style.display='none';
     if(chVisible&&latest){ chSeen=latest; chStore('pcChatSeen',String(latest)); }
   } else {
     const t=n>99?'99+':String(n);
     fab.hidden=false; fab.textContent=t;
     if(nav){ nav.hidden=false; nav.textContent=t; }
-    if(btn) btn.style.display='flex';
   }
 }
 
@@ -2333,7 +2333,52 @@ if('serviceWorker' in navigator){
     if(location.hash==='#chat') history.replaceState(null,'',location.pathname+location.search);
   }
   const fab=document.getElementById('chFab');
-  if(fab) fab.addEventListener('click',chOpen);
+  if(fab){
+    // Кружечок можна перетягнути в зручне місце; воно запам'ятовується в браузері.
+    let moved=false, startX=0, startY=0, offX=0, offY=0, dragging=false;
+    const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+    const bounds=()=>{
+      const w=fab.offsetWidth||56, hdr=document.querySelector('header');
+      const top=(hdr?hdr.getBoundingClientRect().bottom:0)+8;
+      return {w, minX:8, maxX:window.innerWidth-w-8, minY:top, maxY:window.innerHeight-w-8};
+    };
+    const put=(x,y)=>{
+      const b=bounds();
+      fab.style.left=clamp(x,b.minX,b.maxX)+'px';
+      fab.style.top=clamp(y,b.minY,Math.max(b.minY,b.maxY))+'px';
+      fab.style.right='auto'; fab.style.bottom='auto';
+    };
+    const place=()=>{
+      let v=null; try{ v=JSON.parse(chRead('pcChatFab')||'null') }catch(e){}
+      if(v&&typeof v.x==='number'&&typeof v.y==='number') put(v.x*window.innerWidth, v.y*window.innerHeight);
+    };
+    fab.addEventListener('pointerdown',e=>{
+      if(e.button!==undefined&&e.button!==0) return;
+      const r=fab.getBoundingClientRect();
+      dragging=true; moved=false; startX=e.clientX; startY=e.clientY; offX=e.clientX-r.left; offY=e.clientY-r.top;
+      try{ fab.setPointerCapture(e.pointerId) }catch(err){}
+    });
+    fab.addEventListener('pointermove',e=>{
+      if(!dragging) return;
+      if(!moved && Math.hypot(e.clientX-startX,e.clientY-startY)<6) return;
+      moved=true; fab.classList.add('drag');
+      put(e.clientX-offX, e.clientY-offY);
+    });
+    const end=()=>{
+      if(!dragging) return;
+      dragging=false; fab.classList.remove('drag');
+      if(moved){
+        const r=fab.getBoundingClientRect();
+        chStore('pcChatFab',JSON.stringify({x:r.left/window.innerWidth,y:r.top/window.innerHeight}));
+      }
+    };
+    fab.addEventListener('pointerup',end);
+    fab.addEventListener('pointercancel',end);
+    // після перетягування клік не має відкривати чат
+    fab.addEventListener('click',e=>{ if(moved){ moved=false; e.preventDefault(); return; } chOpen(); });
+    window.addEventListener('resize',place);
+    place();
+  }
   const navBtn=document.getElementById('chNav');
   if(navBtn) navBtn.addEventListener('click',chOpen);
   document.getElementById('chClose').addEventListener('click',chClose);
