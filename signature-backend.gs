@@ -192,6 +192,14 @@ function doGet(e) {
     }
   }
 
+  if (p.action === 'chatBlock') {
+    try {
+      return jsonp_(chatBlock_(p.id, p.orgKey), p.callback);
+    } catch (err) {
+      return jsonp_({ok:false,error:String(err).replace(/^Error:\s*/,'')}, p.callback);
+    }
+  }
+
   if (p.action === 'chatCheckOrg') {
     try {
       // configured показує, чи заданий код на сервері; сам код ніколи не віддаємо.
@@ -201,7 +209,7 @@ function doGet(e) {
     }
   }
 
-  return json_({ok:true,service:'PROSTO CHEMP backend',version:'16'});
+  return json_({ok:true,service:'PROSTO CHEMP backend',version:'17'});
 }
 
 function doPost(e) {
@@ -955,7 +963,43 @@ function chatSheet_() {
     sh.getRange(1, 1, 1, 8).setFontWeight('bold');
     sh.setFrozenRows(1);
   }
+  if (!sh.getRange(1, 9).getValue()) sh.getRange(1, 9).setValue('Пристрій').setFontWeight('bold');
   return sh;
+}
+
+// Блокування: пристрої, яким організатор заборонив писати. Список лежить в
+// аркуші «Чат блок» — щоб розблокувати, достатньо видалити рядок.
+const CHAT_BLOCK_SHEET = 'Чат блок';
+
+function chatBlockSheet_() {
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  let sh = ss.getSheetByName(CHAT_BLOCK_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(CHAT_BLOCK_SHEET);
+    sh.appendRow(['Пристрій', 'Ім’я', 'Коли заблоковано', 'Остання фраза']);
+    sh.getRange(1, 1, 1, 4).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function chatBlockedList_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('CHAT_BLOCKED');
+  if (hit) {
+    try { return JSON.parse(hit); } catch (err) { /* читаємо таблицю */ }
+  }
+  const sh = chatBlockSheet_();
+  const last = sh.getLastRow();
+  const list = last > 1
+    ? sh.getRange(2, 1, last - 1, 1).getValues().map(function (r) { return String(r[0]); }).filter(String)
+    : [];
+  cache.put('CHAT_BLOCKED', JSON.stringify(list), 60);
+  return list;
+}
+
+function chatIsBlocked_(cid) {
+  return !!cid && chatBlockedList_().indexOf(String(cid)) >= 0;
 }
 
 // Рядок, що починається з = + - @, Google Таблиці вважають формулою.
@@ -1037,6 +1081,8 @@ function chatSend_(p) {
   if (!text) throw new Error('Порожнє повідомлення.');
   if (text.length > CHAT_MAX_LEN) throw new Error('Максимум ' + CHAT_MAX_LEN + ' символів.');
   if (String(p.orgKey || '') && !org) throw new Error('Код організатора не підходить.');
+  const cidClean = String(p.cid || '').replace(/[^0-9A-Za-z_-]/g, '').slice(0, 40);
+  if (!org && chatIsBlocked_(cidClean)) throw new Error('Вас заблоковано в чаті організаторами.');
 
   // Антиспам: рахуємо по пристрою, а не по імені — ім’я легко змінити.
   const cache = CacheService.getScriptCache();
@@ -1059,7 +1105,8 @@ function chatSend_(p) {
       chatSafeCell_(text),
       String(p.replyTo || ''),
       org ? 'так' : '',
-      ''
+      '',
+      cidClean
     ]);
     chatBumpRev_();
   } finally {
@@ -1085,6 +1132,46 @@ function chatHide_(id, orgKey) {
         break;
       }
     }
+  } finally {
+    lock.releaseLock();
+  }
+  const payload = chatPayload_();
+  return { ok: true, rev: payload.rev, messages: payload.messages };
+}
+
+
+// Заблокувати автора повідомлення: його пристрій більше не зможе писати,
+// а всі його повідомлення зникають із чату (у таблиці вони лишаються).
+function chatBlock_(id, orgKey) {
+  if (!chatIsOrg_(orgKey)) throw new Error('Потрібен код організатора.');
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) throw new Error('Сервер зайнятий, спробуйте ще раз.');
+  try {
+    const sh = chatSheet_();
+    const last = sh.getLastRow();
+    if (last < 2) throw new Error('Повідомлення не знайдено.');
+    const rows = sh.getRange(2, 1, last - 1, 9).getValues();
+    let cid = '', name = '', text = '';
+    for (let i = 0; i < rows.length; i++) {
+      if (String(rows[i][0]) === String(id)) {
+        if (String(rows[i][6]) === 'так') throw new Error('Не можна заблокувати організатора.');
+        cid = String(rows[i][8] || '');
+        name = String(rows[i][2] || '');
+        text = String(rows[i][4] || '');
+        break;
+      }
+    }
+    if (!cid) throw new Error('У цього повідомлення не збережено пристрій, заблокувати не вдасться. Просто видаліть його.');
+    if (chatBlockedList_().indexOf(cid) < 0) {
+      chatBlockSheet_().appendRow([cid, chatSafeCell_(name), new Date(), chatSafeCell_(text.slice(0, 80))]);
+    }
+    CacheService.getScriptCache().remove('CHAT_BLOCKED');
+    for (let i = 0; i < rows.length; i++) {
+      if (String(rows[i][8] || '') === cid && String(rows[i][7]) !== 'так') {
+        sh.getRange(i + 2, 8).setValue('так');
+      }
+    }
+    chatBumpRev_();
   } finally {
     lock.releaseLock();
   }
