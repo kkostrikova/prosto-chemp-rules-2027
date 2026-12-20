@@ -160,6 +160,12 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 .ch-note{color:var(--muted);font-size:13px;margin-top:12px}
 .ch-left{font-size:12px;color:var(--muted);align-self:center}
 .ch-err{color:var(--danger);font-size:14px;margin-top:10px;min-height:1px}
+.section.chat-panel{display:none;position:fixed;inset:0;z-index:90;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:0 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.section.chat-panel.open{display:block}
+.chat-panel .section-title,.chat-panel .ch-wrap{max-width:860px;margin-left:auto;margin-right:auto}
+.ch-top{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;padding:12px 0;background:linear-gradient(var(--bg) 70%,transparent)}
+.ch-close{font:inherit;font-size:14px;font-weight:700;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:10px 18px;cursor:pointer}
+.chat-panel .ch-list{max-height:55vh}
 .ch-fab{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:60;display:none;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;border:0;background:var(--pink);color:#fff;font-size:24px;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.5)}
 [hidden]{display:none !important}
 .pwa-card{display:none;border:1px solid rgba(186,255,0,.35);background:rgba(186,255,0,.07);border-radius:16px;padding:14px 16px;margin:0 0 18px;gap:12px;align-items:center;flex-wrap:wrap}
@@ -167,7 +173,7 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 .pwa-card p{margin:0;flex:1;min-width:200px;font-size:14px}
 .pwa-card b{color:var(--lime)}
 .ch-fab b{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:999px;background:var(--lime);color:#06080c;font-size:12px;font-weight:800;line-height:22px;padding:0 5px}
-@media(max-width:860px){.ch-fab{display:flex}}
+.ch-fab{display:flex}
 @media(prefers-reduced-motion:no-preference){.ch-fab{transition:transform .15s ease}.ch-fab:active{transform:scale(.92)}}
 .rd-sum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .rd-stat{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
@@ -690,7 +696,8 @@ main{max-width:1220px;margin:auto;padding:0 18px 70px}
 </div>
 </section>
 
-<section class="section" id="chat">
+<section class="section chat-panel" id="chat" aria-label="Чат змагань" aria-hidden="true">
+<div class="ch-top"><button class="ch-close" id="chClose" type="button">✕ Закрити чат</button></div>
 <div class="section-title">
   <div><div class="eyebrow">Chat</div><h2>Чат <em>змагань</em></h2></div>
   <div class="section-sub">Питання до організаторів і спілкування між собою. Відповіді від Катерини та Наталі позначені як «Організатор».</div>
@@ -2287,14 +2294,26 @@ if('serviceWorker' in navigator){
   const ta=document.getElementById('chText');
   ta.addEventListener('input',chCount);
   ta.addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)) chSend(); });
-  const fab=document.getElementById('chFab');
-  if(fab) fab.addEventListener('click',()=>{ sec.scrollIntoView({behavior:'smooth',block:'start'}); });
-  if('IntersectionObserver' in window){
-    new IntersectionObserver(es=>{
-      chVisible=es.some(x=>x.isIntersecting);
-      chUnread(); chSchedule();
-    },{threshold:0.05}).observe(sec);
+  function chOpen(){
+    sec.classList.add('open'); sec.setAttribute('aria-hidden','false');
+    document.body.style.overflow='hidden';
+    chVisible=true; chUnread(); chPoll();
+    const box=document.getElementById('chList'); box.scrollTop=box.scrollHeight;
   }
+  function chClose(){
+    sec.classList.remove('open'); sec.setAttribute('aria-hidden','true');
+    document.body.style.overflow='';
+    chVisible=false; chUnread(); chSchedule();
+    if(location.hash==='#chat') history.replaceState(null,'',location.pathname+location.search);
+  }
+  const fab=document.getElementById('chFab');
+  if(fab) fab.addEventListener('click',chOpen);
+  document.getElementById('chClose').addEventListener('click',chClose);
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&sec.classList.contains('open')) chClose(); });
+  // посилання «Чат» у меню й адреса з #chat відкривають панель
+  function chFromHash(){ if(location.hash==='#chat') chOpen(); }
+  window.addEventListener('hashchange',chFromHash);
+  chFromHash();
   document.addEventListener('visibilitychange',()=>{ document.hidden?clearTimeout(chTimer):chPoll(); });
   chPoll();
 })();
